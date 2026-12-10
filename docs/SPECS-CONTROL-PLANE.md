@@ -22,7 +22,7 @@ An organization describes recovery intent in its own private repository. Storm H
 
 ### Current implementation boundary
 
-The public website, English documentation, safe simulations and initial offline Go configuration library are delivered. The GitHub App, executable recovery CLI, live cloud/vault adapters, durable orchestrator, production recovery API and installable CRDs are future deliveries. A valid YAML document is not proof of authenticated membership, provider permission or recoverability.
+The public website, English documentation, safe simulations, offline Go validation CLI source and versioned configuration/digest library are delivered. Immutable CLI binary publication remains a separate gate; the existing CLI validates files and does not execute recovery. The GitHub App, recovery executor, live cloud/vault adapters, durable orchestrator, production recovery API and installable CRDs are future deliveries. A valid YAML document is not proof of authenticated membership, provider permission or recoverability.
 
 ## 2. Stages and dependencies at a glance
 
@@ -32,7 +32,7 @@ Stages identify acceptance boundaries, not calendar promises. Independent work c
 | --- | --- | --- | --- |
 | 00 | Public foundations and engineering ownership | None | Delivered |
 | 01 | Initial versioned Go configuration producer | 00 | Alpha released and verified |
-| 02 | Offline Go CLI and immutable executable artifacts | 01 | [CLI source merged #14](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/14); signed binary release/qualification pending |
+| 02 | Offline Go CLI and immutable executable artifacts | 01 | [CLI source merged #14](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/14); [semantic digest producer released](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/releases/tag/v0.1.0-alpha.2); signed binary release/qualification pending |
 | 03 | Private adopter recovery repository and reviewed configuration | 02 | Approved adoption step; repository not created yet |
 | 04 | GitHub App installation, events and trusted product scope | 01; 03 for pilot onboarding | Planned |
 | 04A | Optional repository analysis and manifest proposals | 02–04; explicit model/data/tool-policy gates | Planned early onboarding branch |
@@ -62,7 +62,7 @@ Stage 04A is an optional early use of a bounded AI adapter for read-only reposit
 | Owner | Existing responsibility |
 | --- | --- |
 | `storm-harbor-control-plane` | Primary repository for Go CLI, GitHub App/bots, orchestration, APIs, adapters, controllers/CRDs and internal packages; also technical documentation, legacy simulations and demand records |
-| `storm-lib-recovery-contracts` | Initial shared Go configuration semantics, strict YAML/schema validation and typed errors |
+| `storm-lib-recovery-contracts` | Shared Go configuration semantics, strict YAML/schema validation, versioned semantic digests and typed errors |
 | `storm-harbor-app` | Static multilingual product website and transitional application scaffold |
 | `harbor-lens` | Separate operational frontend and synthetic sandbox; future scoped core API consumer |
 | `.github` | Public profile, engineering guidance, contribution/security policies and delivery practices |
@@ -70,14 +70,15 @@ Stage 04A is an optional early use of a bounded AI adapter for read-only reposit
 
 The owner selected `storm-harbor-control-plane` as the primary repository for core implementation on 2026-11-13. Organize Go commands and internal domain/application/adapter packages there; separate runtime components do not imply separate repositories. Sites and user-facing applications remain separate. The product website stays in `storm-harbor-app` at `stormharbor.io`; a future monitoring-center application will have its own delivery and consume the control-plane APIs. GitHub App/bots are core integrations, distinct from that user-facing application. Existing technical source documentation can accompany implementation; this decision does not silently migrate its current publisher. The already published `storm-lib-recovery-contracts` version remains an immutable compatibility dependency. New core repository extraction requires a concrete separately approved need; it is not the default plan. Native owning issues and producer publication gates still apply.
 
-### Initial alpha versus planned contract families
+### Published alpha contracts versus planned families
 
-| Contract family | Available in the initial alpha | Further requirements |
+| Contract family | Available in published alpha contracts | Further requirements |
 | --- | --- | --- |
 | `RecoveryConfiguration` | Scope, purpose, source alias, target intent and logical secret aliases | Explicit version/migration for incompatible changes |
 | Scope | Identifier shape and equality to independently supplied trusted scope | Authentication, authoritative membership, revocation and operation authorization |
 | Provider/placement | Logical aliases | Customer-controlled binding, actual cloud identity, environment/region/network and capability verification |
 | Secrets | Alias, scope and bounded purpose | Vault/version binding, workload identity, least privilege and runtime resolution |
+| Configuration digest (v0.1.0-alpha.2) | Versioned semantic projection, schema/kind/algorithm metadata and SHA-256, with expected-scope validation | CLI adoption and future approved-plan/resolved-input identity remain separate; this is not approval or anonymization |
 | Journey/dependency graph | Not implemented | Versioned steps, dependencies, health gates, cancellation and compensation semantics |
 | Policy/approval | Not implemented | Installation ceilings, immutable plan/target binding, expiry and independent enforcement |
 | Run/evidence | Not implemented | Durable state, idempotency, checkpoints, audit, integrity and authorized retrieval |
@@ -122,21 +123,23 @@ Published module checksum: `h1:wVFOP9bwkppvtz6VfAXn1dMaOZMT59NsKLH5xNq8O4A=`. Pu
 
 **Outcome:** a maintainer can validate a recovery declaration locally or in a credential-free CI job using an immutable executable release.
 
-First source slice: [Journey #11](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/11) → [Epic #12](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/12) → [CLI #14](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/14) and [documentation #13](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/13). The [CLI guide](getting-started/offline-cli.md) documents candidate commands and the raw-input fingerprint boundary. Checkboxes remain open until their actual merge/publication/acceptance gates pass; semantic normalization and execution-plan digests remain future producer contracts.
+First source slice: [Journey #11](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/11) → [Epic #12](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/12) → [CLI #14](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/14) and [documentation #13](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/13). The same Epic owns the released [semantic-digest producer #6](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/issues/6). The [CLI guide](getting-started/offline-cli.md) documents current commands and the raw-input fingerprint boundary. Only executed merge/publication/acceptance gates are checked. Configuration normalization is now published; CLI adoption and execution-plan digests remain separate deliveries.
 
 - [x] Create the owning runtime issue and acceptance scenarios in `storm-harbor-control-plane` before implementation; import the published producer version, not another repository's source or `@main`.
 - [x] Define and document the actual CLI interface, stable exit codes and safe structured error/output contracts. Initial commands are for version/configuration inspection and offline validation; command names are finalized in that delivery.
 - [x] Bound file size/reads, accept an explicit expected scope, reject ambiguous inputs and retain the strict parser's safe failures.
 - [x] Distinguish a locally declared expected scope from authoritative online authorization. Passing local scope flags can never grant cloud or product access.
 - [x] Keep offline validation free of cloud, vault and GitHub mutations; avoid raw document dumps in default output.
-- [ ] Define versioned normalization and configuration digests without reading secret values; freeze schema/contract versions into future planning inputs.
+- [x] Define and publish versioned configuration normalization/digests without reading secret values, carrying normalization/schema/kind/algorithm metadata for future planning inputs. CLI adoption and actual execution-plan identity remain separate.
 - [ ] Produce checksummed executable artifacts with provenance and a declared OS/architecture support matrix. Test each claimed platform; cross-compilation alone is not operational acceptance.
 - [x] Verify invalid configuration, cross-scope references, unsafe lifecycle, secret leakage canaries, cancellation/file errors and deterministic exit behavior.
 - [ ] Publish the reviewed CLI release and its real usage examples; update Getting Started alongside the executable.
 
 **Exit:** an adopter can run documented validation against synthetic exercise/restore YAML with no provider credentials. `plan`, `run`, `resume`, `cancel` and cleanup operations remain separate later capabilities until their contracts and execution gates are implemented.
 
-**Source evidence:** manually merged [PR #15](https://github.com/Storm-Harbor/storm-harbor-control-plane/pull/15), main commit `9ad80e4274281200e95ed0158e48469e6e6b5b87`, passing [native Go acceptance](https://github.com/Storm-Harbor/storm-harbor-control-plane/actions/runs/43413904985), published [CLI guide](getting-started/offline-cli.md) and [documentation deployment](https://github.com/Storm-Harbor/storm-harbor-control-plane/actions/runs/43413904510). These checked source outcomes do not establish an immutable binary release. The [release runbook](operations/releases.md) describes the remaining signing/publication gates; semantic normalization remains a separate future producer contract.
+**Source evidence:** manually merged [PR #15](https://github.com/Storm-Harbor/storm-harbor-control-plane/pull/15), main commit `9ad80e4274281200e95ed0158e48469e6e6b5b87`, passing [native Go acceptance](https://github.com/Storm-Harbor/storm-harbor-control-plane/actions/runs/43413904985), published [CLI guide](getting-started/offline-cli.md) and [documentation deployment](https://github.com/Storm-Harbor/storm-harbor-control-plane/actions/runs/43413904510). The owner subsequently merged [release-preparation promotion #23](https://github.com/Storm-Harbor/storm-harbor-control-plane/pull/23); its exact master passed [Linux/macOS/Windows checks](https://github.com/Storm-Harbor/storm-harbor-control-plane/actions/runs/48345794840) and [documentation publication](https://github.com/Storm-Harbor/storm-harbor-control-plane/actions/runs/48345794868). These source outcomes do not establish an immutable binary release; consult the [release runbook](operations/releases.md) and actual release list.
+
+**Normalization producer evidence:** library implementation [PR #7](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/pull/7), manual [promotion #8](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/pull/8), accepted [master CI](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/actions/runs/48351321759) and immutable [v0.1.0-alpha.2](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/releases/tag/v0.1.0-alpha.2), source `701798e5e96af77438b5f89329dd458133e0424d`. Release-integrity verification, public Go proxy origin/tag, checksum-database match and an independent consumer of the downloaded module passed. Its [frozen contract/golden vectors](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/blob/v0.1.0-alpha.2/docs/configuration-normalization-v1alpha1.md) include all accepted intent/scope fields, nil/empty defaults, non-mutating secret-set ordering and safe rejection; local combined race/statement coverage is 97.7%, with independent branch/line coverage unmeasured. Module checksum: `h1:vhRYJD/xcJmKQG6vyN3Fj7cJrj+HcR8sKJnOo8TjpEI=`. The current CLI remains pinned to v0.1.0-alpha.1 and does not expose a semantic-digest command.
 
 ### Stage 03 — Customer-owned private recovery repository
 
