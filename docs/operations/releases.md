@@ -1,8 +1,8 @@
 # CLI alpha releases
 
-The source CLI is merged and has passed native Linux, macOS and Windows acceptance. An installable binary requires a separate immutable release, checksums and verified signed build provenance. Consult the [published releases](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases) for actual availability; a source merge, candidate CI artifact or this runbook is not evidence that a binary version has been published.
+The first installable alpha is published as immutable [v0.1.0-alpha.1](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.1), source `8ccd823b207612c6d0f311a53fac46548aa320ff`. Native Linux amd64, macOS arm64 and Windows amd64 executable acceptance, signed build provenance, package checksums and immutable release/asset verification passed. All seven public assets were freshly downloaded and matched the qualified bytes; the Linux package also passed nine independent executable scenarios plus help without network or mounted credentials. These are offline validation binaries, not a recovery executor.
 
-The manual `Release CLI alpha` workflow is prepared in the owning [CLI delivery #14](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/14). Its workflow changes require the user's manual PR merge before dispatch from `master`. No release has been activated by this documentation change.
+The manual `Prepare CLI alpha` workflow remains owned by [CLI delivery #14](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/14). The owner manually merged its source promotion before [run48349338023](https://github.com/Storm-Harbor/storm-harbor-control-plane/actions/runs/48349338023) prepared the verified draft; a controlled macOS retry resolved a hosted-runner acquisition failure. Maintainer verification/sealing published the release on 2026-12-10. This runbook also defines future releases: use a new unused version, qualify its exact source/platforms and never move or overwrite an immutable tag/asset.
 
 ## Publication contract
 
