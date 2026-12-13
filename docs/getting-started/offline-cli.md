@@ -1,10 +1,35 @@
 # Offline Go CLI
 
-**Source implementation merged; binary installation requires a verified release.** The first CLI is tracked by [delivery #14](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/14) and [adoption documentation #13](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/13), under [Journey #11](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/11) and [Epic #12](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/12). Use the [release/verification guide](../operations/releases.md) and [actual release list](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases) to establish binary availability. Manual merge or a temporary CI artifact does not substitute for immutable publication, signed provenance and native acceptance.
+**Storm CLI v0.1.0-alpha.1 is published as an immutable prerelease.** The first CLI is tracked by [delivery #14](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/14) and [adoption documentation #13](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/13), under [Journey #11](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/11) and [Epic #12](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/12). Use the [release/verification guide](../operations/releases.md) before executing a downloaded package. Source builds and temporary CI artifacts remain distinct from that release.
 
 The primary repository is `storm-harbor-control-plane`; the executable is `storm`. It consumes immutable `storm-lib-recovery-contracts v0.1.0-alpha.1` without copying its source. Product website and future monitoring application remain separate.
 
-## Build the reviewed source candidate
+## Install the verified alpha
+
+The [v0.1.0-alpha.1 release](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.1) contains three qualified native packages:
+
+| Platform | Archive |
+| --- | --- |
+| Linux amd64 | `storm_v0.1.0-alpha.1_linux_amd64.tar.gz` |
+| macOS arm64 | `storm_v0.1.0-alpha.1_darwin_arm64.tar.gz` |
+| Windows amd64 | `storm_v0.1.0-alpha.1_windows_amd64.zip` |
+
+Each has a corresponding `.sigstore.jsonl` bundle. `SHA256SUMS` covers all three
+archives and all three bundles. Follow [Verify before use](../operations/releases.md#verify-before-use)
+with GitHub CLI 2.x >=2.93 to verify release/asset integrity, checksums and exact
+source/workflow provenance, then extract the archive to a directory you control.
+Release source is `8ccd823b207612c6d0f311a53fac46548aa320ff`; `storm version --output json`
+must report that revision and `v0.1.0-alpha.1`. On Windows use `storm.exe`.
+Other architectures are not claimed as published release targets; a reviewed
+source build follows the next section.
+
+Download the [exercise](https://github.com/Storm-Harbor/storm-harbor-control-plane/blob/v0.1.0-alpha.1/examples/exercise.yaml)
+or [restore](https://github.com/Storm-Harbor/storm-harbor-control-plane/blob/v0.1.0-alpha.1/examples/restore.yaml)
+fixture from the same immutable tag. Run the validation commands below from a
+directory containing those files under `examples/`, or select their local path.
+Validation requires no cloud, vault or product login and performs no recovery.
+
+## Build reviewed source
 
 Use Go **1.26.11**, review the owning PR/revision and build from this repository:
 
@@ -36,7 +61,9 @@ Flags support `--flag value` and `--flag=value`. Unknown or duplicate flags, pos
 
 `--output json` selects `cli.stormharbor.io/v1alpha1`. Success goes to stdout; errors go to stderr with a nonzero exit code. The success envelope contains `command`, `status`, `boundary`, `configurationApiVersion` and `inputSHA256`. It omits supplied names, scope IDs, secret aliases, paths and document contents.
 
-`inputSHA256` hashes **exact input bytes**. Formatting or comments change it. It is not canonical semantic normalization, an approved-plan digest, an authentication proof or permission to disclose the input. Future shared normalization/planning semantics need their own published producer contracts.
+`inputSHA256` hashes **exact input bytes**. Formatting or comments change it. It is not canonical semantic normalization, an approved-plan digest, an authentication proof or permission to disclose the input.
+
+The shared [configuration-normalization producer](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/releases/tag/v0.1.0-alpha.2) is now published separately. Its [versioned contract](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/blob/v0.1.0-alpha.2/docs/configuration-normalization-v1alpha1.md) gives equivalent strictly decoded YAML the same digest, while binding declared intent/scope and preserving caller data. The result carries normalization/schema/kind/algorithm metadata and does not resolve secret values or return the canonical document. It remains correlatable metadata, not anonymization or approval. **The current CLI still consumes v0.1.0-alpha.1 and exposes only the raw fingerprint**; adoption of the new module/API requires a separate reviewed consumer change. Future approved-plan identity must also bind its independently versioned policy, workflow/controller and resolved-input contracts.
 
 Errors expose only a stable code, module, category, localization key and allowlisted safe arguments. Recovery-contract violations retain the producer's `contracts.*` keys. CLI boundary errors use `cli.*` keys. Human-readable presentation is English in this first technical CLI; no locale selector is implemented. A `SCOPE_MISMATCH` category describes a local comparison, not an authoritative access-control decision. Parser excerpts, raw OS errors and supplied flag/file values are not echoed.
 
@@ -55,4 +82,4 @@ Errors expose only a stable code, module, category, localization key and allowli
 
 `make check-go` checks formatting, vet, one combined race/statement-coverage run, actual executable scenarios, build and module integrity. The coverage threshold is 97% of native statements; independent branch/line measurements are not claimed. CI runs native executable acceptance on Linux, macOS and Windows, and qualifies only the actual OS/architecture observed in those jobs. Artifacts include build metadata and the source revision; immutable release checksums, signed provenance and installation are separate publication gates.
 
-After the reviewed CLI release is available, prepare the approved private customer recovery repository and its credential-free validation workflow. The GitHub App, opt-in agent adapters, external bindings, orchestration, dashboards and live exercises remain later deliveries in the [master plan](../SPECS-CONTROL-PLANE.md).
+The published alpha passed native executable acceptance, signing, immutable release verification and public-asset checks. Its Linux package also passed independent downloaded-package execution with network disabled. The approved private customer recovery repository and credential-free validation workflow can now be prepared as the next adoption stage; they are not created by this release. Semantic-digest CLI adoption, the GitHub App, opt-in agent adapters, external bindings, orchestration, dashboards and live exercises remain separate deliveries in the [master plan](../SPECS-CONTROL-PLANE.md).
