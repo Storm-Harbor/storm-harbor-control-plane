@@ -128,16 +128,20 @@ The MkDocs portal contains an executive overview, diagrams, architecture, the fe
 ./scripts/serve-docs.sh
 ```
 
-The script creates or reuses `.venv-docs`, installs the pinned MkDocs versions, and starts the server. Additional arguments are forwarded to `mkdocs serve`.
+The script validates Node.js, installs locked browser build tools, creates or reuses
+`.venv-docs`, installs the pinned MkDocs versions, and starts the server. Additional arguments are forwarded to `mkdocs serve`.
 
 Open `http://127.0.0.1:8000`. The sidebar has collapsible sections and a persistent menu button on desktop as well.
 
-To validate the built navigation, run a strict MkDocs build, then `npm ci`,
-`npx playwright install chromium` and `npm run test:docs-browser`. The pinned
+To build and validate the documentation, select Node.js 26.6.0, run
+`npm ci --ignore-scripts`, a strict MkDocs build, `npx playwright install chromium`
+and `npm run test:docs-browser`. The MkDocs hook bundles pinned browser dependencies
+locally using build-only tooling; it does not contact any recovery provider. The pinned
 browser suite reads the real `site/` artifact at its configured Pages origin to
 exercise instant navigation, mobile submenus, keyboard access and storage failure.
 
 - [Documentation home](docs/index.md)
+- [Interactive diagram guide](docs/product/diagrams.md): readable scale, component inspection, zoom, expanded viewing and complete textual alternatives. All 16 diagrams use the free JointJS Community/Core edition; no JointJS+ component or visitor-side diagram CDN is required.
 - [Control plane architecture](docs/architecture/control-plane.md)
 - [Editable draw.io XML](docs/assets/diagrams/control-plane.drawio.xml)
 - [CRDs and Operator](docs/kubernetes/crds-and-operator.md)

@@ -86,7 +86,7 @@ flowchart TB
   class PG,Q,OT,ES persist;
 ```
 
-All connectors are straight in the portal and orthogonal in the draw.io XML. Colors identify responsibility, not operational state.
+The interactive map preserves directed relationships and architectural containers; the editable draw.io XML remains available above. Card labels identify responsibilities and control roles, not live operational state.
 
 ## Components and contracts
 

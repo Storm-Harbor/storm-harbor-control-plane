@@ -1,23 +1,11 @@
 import {expect, test} from '@playwright/test';
-import {resolve, sep} from 'node:path';
+import {serveArtifact} from './artifact.mjs';
 
 const preferenceKey = 'dr-docs-primary-navigation-collapsed';
 const primary = page => page.locator('.md-sidebar--primary');
 const menu = page => page.locator('[data-dr-nav-toggle]');
 
-// Serve the real built artifact at its configured origin and Pages prefix.
-// Material's instant navigation follows canonical URLs, so a localhost origin
-// would exercise full reloads instead of the deployed navigation behavior.
-test.beforeEach(async ({context, baseURL}) => {
-  await context.route(`${baseURL}**`, async route => {
-    const url = new URL(route.request().url());
-    const path = url.pathname.slice(new URL(baseURL).pathname.length);
-    const root = resolve('site');
-    const file = resolve(root, decodeURIComponent(path + (path.endsWith('/') || !path ? 'index.html' : '')));
-    expect(file.startsWith(root + sep)).toBe(true);
-    await route.fulfill({path: file});
-  });
-});
+test.beforeEach(serveArtifact);
 
 async function expanded(page, value) {
   await expect(menu(page)).toHaveAttribute('aria-expanded', String(value));

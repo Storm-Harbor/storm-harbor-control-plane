@@ -27,9 +27,13 @@
     "simulate": "node scripts/simulate-recovery.mjs",
     "test:mutation": "node scripts/manual-security-check.mjs mutation",
     "test:pentest": "node scripts/manual-security-check.mjs pentest",
-    "test:security:owasp": "node scripts/manual-security-check.mjs owasp"
+    "test:security:owasp": "node scripts/manual-security-check.mjs owasp",
+    "build:docs-assets": "node scripts/build-docs-assets.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.0"
+    "@dagrejs/dagre": "3.1.5",
+    "@joint/core": "4.3.5",
+    "@playwright/test": "1.65.0",
+    "esbuild": "0.28.2"
   }
 }
