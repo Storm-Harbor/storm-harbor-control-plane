@@ -62,6 +62,8 @@ Human interaction and validation always remain part of the assisted journey. A h
 
 Maya's integration remains under development. Storm Harbor owns the provider-neutral AI port, product scope, approval, orchestration and evidence; Maya's independent owner supplies its versioned capability and reuses the existing Storm Harbor context. Neither its private implementation nor an internal identity service is a prerequisite for other adopters. Deterministic recovery and an already approved frozen plan must operate when AI is disabled or unavailable. See the [AI tasks, human-decision gates and ownership](ai-providers.md).
 
+Storm Harbor is open source; Maya is proprietary and closed source. Its code remains outside the open-source distribution. The integration uses an authorized versioned API/contract, with separate access/entitlement/license terms and reviewed adapter distribution rights. The Storm Harbor license does not relicense Maya code or grant access to its implementation.
+
 ## Custom resources and controllers
 
 Organizations can extend the declarative model with versioned resource definitions and Go controllers. See [Resource extensibility](extensibility.md). Native Kubernetes CRDs belong to the Kubernetes adapter; the external control plane does not require Kubernetes as its persistence or API substrate.

@@ -8,6 +8,14 @@ AI is a central Storm Harbor product pillar: it helps people understand authoriz
 
 This direction was accepted on 2026-12-14 and is tracked by [Journey #35](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/35), [Epic #36](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/36) and [documentation #37](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/37). The Go integration runtime, human-decision API and plugin registry are planned; current Node scripts only simulate provider selection and make no external calls. Selecting Maya does not mean that integration or production recovery is already available.
 
+## Open-source product and proprietary Maya boundary
+
+Storm Harbor is open source. **Maya is a proprietary, closed-source integration; its code will not be published as part of Storm Harbor.** Being the default AI does not place Maya's implementation under the Storm Harbor license, bundle its private code or grant source access. Maya access, entitlement and commercial/license terms are separate from using the open-source control plane; no specific price, free entitlement or active subscription is established by this plan.
+
+Integrate only through an authorized, versioned API/capability contract and a reviewed adapter boundary. Keep Maya's implementation, private libraries, knowledge/corpora, model assets and credentials outside public repositories, packages, images, examples and CI artifacts. Do not copy, redistribute or relicense them. Public material can describe interoperability requirements and safe synthetic acceptance without disclosing private implementation. Any adapter/client dependency and its distribution rights need explicit license review before adoption; this documentation does not license private code for redistribution.
+
+Customers can select another conforming AI integration or disable AI. Open-source Storm Harbor contracts and deterministic recovery must remain usable without Maya source code or a Maya account. Alternate integrations retain their own licenses and the same scope, human-decision and data-policy requirements.
+
 The old Codex/Gemini profile identifiers and model strings in mock fixtures are test data, not verified current model recommendations or evidence of supported provider APIs. Production registries must validate the chosen provider's current capabilities and freeze exact adapter/model versions before activation.
 
 ## Integration contract

@@ -18,6 +18,7 @@ An organization describes recovery intent in its own private repository. Storm H
 - Recovery is a versioned YAML journey. User-defined resource kinds and controllers are part of the target design; native Kubernetes CRDs belong to the Kubernetes adapter.
 - Each private recovery repository may have its own optional dashboard: run history, gap-analysis checklists, phase outcomes and dependency/journey diagrams using the Storm Harbor visual identity. Publication is a scoped projection of evidence, with independently verified audience and hosting controls.
 - AI is a central product pillar for opt-in repository analysis, manifest/journey creation, test/exercise assistance, gap analysis and recovery assistance. Maya is the default integration; customers can explicitly choose another conforming agent/provider or disable AI. Activation remains a project decision and does not export its knowledge base.
+- Storm Harbor is open source; Maya is proprietary and closed source. The default integration consumes an authorized versioned API/contract and does not publish, bundle or relicense Maya's code. Maya access/entitlement/license terms remain separate; no Maya account or private source is required for deterministic recovery.
 - A human always decides. People review AI proposals and approve the exact test/recovery plan, target and limits before execution. Maya and alternatives cannot approve their own proposals, change an approved plan or gain access to another project's knowledge. Material changes, expiry or revocation require a new human decision, including emergencies.
 - Technical documentation is English. The public website maintains all configured locales, currently 25 language/regional options.
 
@@ -61,6 +62,8 @@ AI is a central product workstream, rather than a feature deferred until the end
 ### AI direction and synchronization — accepted 2026-12-14
 
 Maya is the default intelligence integration. Customers retain agent/provider/model choice, private knowledge ownership and the ability to disable AI. A default is not opt-in, an entitlement, a model selection or permission to send data. The older GPT/`xhigh` preference is a separate task preset, subject to the selected integration's actual capabilities.
+
+Maya's participation is proprietary, with its source remaining closed. Storm Harbor's open-source license does not apply to Maya's implementation. Keep the integration at an authorized API/contract boundary and review adapter/client licensing separately before distribution. Public planning and interoperability contracts never authorize copying or publishing Maya code, private libraries, knowledge or model assets.
 
 The human operator can discuss findings, correct or reject a proposal, confirm missing inputs and approve the exact permitted operation. Execution is deterministic within that approval. A changed plan/target, expired approval or revoked access cannot be accepted by an AI agent on the operator's behalf. Emergency decisions also belong to an authorized human.
 
@@ -205,6 +208,7 @@ disaster-recovery/
 - [ ] Publish the scoped analysis/proposal contract separately from `RecoveryConfiguration`; the current alpha does not accept an AI profile under `spec.ai`.
 - [ ] Offer Maya as the default adapter and let each project explicitly confirm it, choose planned Copilot, OpenAI Codex, Claude Code or a conforming customer-owned integration, or disable AI. Agent selection is separate from model/provider/reasoning selection; none is activated merely by this plan.
 - [ ] Review the task/proposal mapping with the independent Maya owner, reuse its existing Storm Harbor context and pin only a published compatible producer. Private Maya implementation/identity dependencies are not mandatory platform dependencies.
+- [ ] Preserve the proprietary Maya boundary: agree authorized API use and access/entitlement terms, review adapter/client distribution rights and verify that no private Maya code/assets enter open-source artifacts.
 - [ ] Bind analysis consent to an authenticated human, effective scope, source revisions/paths, task, destination, policy and limits. Read permission, a bot identity or a default selection is not that consent.
 - [ ] Freeze the approved agent identity/version, runner placement, repository allowlist, data destination, tool capabilities, limits and structured proposal contract. A selected agent cannot widen the bot's effective permissions or inherit unrelated local credentials/plugins.
 - [ ] Verify equivalent scoped analysis/proposal acceptance per adapter and fail closed when its required capability, entitlement or policy is unavailable. A disabled/unavailable agent leaves manual onboarding available and never triggers an unapproved agent/provider fallback.
@@ -408,6 +412,7 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 
 - [ ] Publish a scoped integration contract for endpoint, identity, data classes, input/output schemas, allowed tasks/tools, time/byte/cost limits and retention/egress.
 - [ ] Publish the compatible versioned task/proposal and human-decision contracts before consumers; agree the Maya mapping and qualify alternatives under the same port.
+- [ ] Qualify the proprietary Maya API integration without source redistribution; preserve separate licensing/access terms, artifact checks and deterministic operation without a Maya account.
 - [ ] Support human interaction across findings, manifest/journey revisions, success/failure scenarios, gap remediation and recovery options; expose uncertainty, consequences and provenance.
 - [ ] Propose synthetic test/exercise scenarios, expected assertions, recovery verification and cleanup requirements. A human reviews them and approves the exact exercise plan before any execution.
 - [ ] Assist an approved recovery with redacted observations and bounded diagnostic/tool proposals. A human decides plan changes, cutover, rollback or new actions; already approved deterministic steps remain the orchestrator's responsibility.

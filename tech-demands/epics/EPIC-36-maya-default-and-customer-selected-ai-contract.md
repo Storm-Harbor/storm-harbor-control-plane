@@ -6,6 +6,7 @@ Parent: [Journey #35](https://github.com/Storm-Harbor/storm-harbor-control-plane
 
 - Make AI central across opted-in analysis, manifest/journey proposals, tests, gap analysis and recovery assistance.
 - Default to Maya while allowing a conforming customer-selected agent/provider or disabled AI. Separate adapter, provider, model and reasoning selection.
+- Keep Maya proprietary and closed source: authorized versioned API integration, separate access/entitlement/license terms, reviewed adapter distribution rights and no private source/assets in open-source repositories or releases.
 - Preserve human interaction and attributed decisions at consent, proposal review and exact-plan execution gates. Human rejection/correction, renewal after material change and emergency approval are explicit behaviors.
 - Define the provider-neutral versioned task/proposal and human-decision contracts before implementing consumers; pin compatible published producers and preserve independent Maya ownership/context.
 - Keep knowledge, repository access, egress, tools, evidence and secret bindings private and scoped. AI cannot self-approve, broaden permissions, silently switch providers or acquire unrestricted tools.

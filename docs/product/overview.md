@@ -6,6 +6,8 @@ Storm Harbor is an **organization-independent, declarative recovery control plan
 
 The [platform contract](../architecture/platform-contract.md) makes cloud independence, private projects, human-directed AI, Go 1.26.x runtime components and YAML journeys explicit. AI is a central product pillar, with Maya as the default integration and customer-selected alternatives supported. Activation is opt-in. AWS, Azure, DigitalOcean, Oracle Cloud and GCP are adapter targets; production support for these providers is not implemented in this scaffold.
 
+Storm Harbor is open source. Maya is a proprietary, closed-source integration consumed through an authorized API/contract, with separate access and license terms. Its source is not part of this product's open-source distribution. Customers can choose another conforming AI or disable AI.
+
 ## Functional scope
 
 ```joint

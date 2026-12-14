@@ -31,6 +31,8 @@ The [Journey #3](https://github.com/Storm-Harbor/storm-harbor-control-plane/issu
 
 AI is a central product workstream. When its integration is delivered, explicitly opt in to Maya or select another conforming adapter, and approve repositories, data destination and limits. The human operator reviews proposals and approves the exact exercise/recovery plan; AI never decides or approves for them. Disabling AI preserves manual onboarding and deterministic recovery. See [AI tasks and human-decision gates](../architecture/ai-providers.md).
 
+Maya is proprietary and closed source. Its API access and license/entitlement terms are separate from the open-source Storm Harbor control plane; Maya code is not included in the repository or release. Alternative AI and disabled-AI paths remain available design choices.
+
 No mandatory Kubernetes cluster or Storm Harbor hosted service is required by the design. The customer chooses cloud adapters, identity, evidence storage and the permitted AI/RAG/CLI integration.
 
 ## Suggested repository layout
