@@ -20,6 +20,7 @@ An organization describes recovery intent in its own private repository. Storm H
 - AI is a central product pillar for opt-in repository analysis, manifest/journey creation, test/exercise assistance, gap analysis and recovery assistance. Maya is the default integration; customers can explicitly choose another conforming agent/provider or disable AI. Activation remains a project decision and does not export its knowledge base.
 - Storm Harbor is open source; Maya is proprietary and closed source. The default integration consumes an authorized versioned API/contract and does not publish, bundle or relicense Maya's code. Maya access/entitlement/license terms remain separate; no Maya account or private source is required for deterministic recovery.
 - A human always decides. People review AI proposals and approve the exact test/recovery plan, target and limits before execution. Maya and alternatives cannot approve their own proposals, change an approved plan or gain access to another project's knowledge. Material changes, expiry or revocation require a new human decision, including emergencies.
+- Assisted onboarding imports selected Git declarations and explicitly authorized read-only infrastructure observations through a bounded temporary collector. It proposes manifests/journeys/tests with evidence and gaps; collection, proposal writing and recovery execution use separate identities and human decisions.
 - Technical documentation is English. The public website maintains all configured locales, currently 25 language/regional options.
 
 ### Current implementation boundary
@@ -68,6 +69,14 @@ Maya's participation is proprietary, with its source remaining closed. Storm Har
 The human operator can discuss findings, correct or reject a proposal, confirm missing inputs and approve the exact permitted operation. Execution is deterministic within that approval. A changed plan/target, expired approval or revoked access cannot be accepted by an AI agent on the operator's behalf. Emergency decisions also belong to an authorized human.
 
 Storm Harbor owns the provider-neutral task/proposal port, product scope, human approval, plans, execution and evidence. Maya's independent owner supplies its versioned intelligence capabilities; the existing Storm Harbor context is reused. Both workstreams review the mapping and acceptance boundaries before a runtime consumer adopts a published producer. This records ownership synchronization, not completed integration. See the [AI contract and human gates](architecture/ai-providers.md), [Journey #35](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/35) and [Epic #36](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/36).
+
+### Assisted onboarding — accepted 2026-12-14
+
+The customer should review and complete an evidence-based starting journey rather than write every step manually. The approved flow is: select Git sources → approve infrastructure scope/collection window → collect with read-only temporary identity → correlate declared and observed evidence → admit eligible technical inputs → discuss proposals/gaps with Maya → human review and a private DR PR. Git-only discovery is useful and labels unobserved infrastructure unknown; GCP is the first planned live metadata adapter, followed by independently qualified clouds.
+
+Maya receives neither credentials nor direct cloud access. It must not accept sensitive data across models (including local), tools, RAG, memory, logs or derivatives. Validate eligibility before any Maya admission; unknown classification denies, human consent cannot waive it, and pseudonyms do not establish anonymity. Sensitive input is never sent to a model for sanitization. Keep authentication/scope metadata, real bindings and sensitive evidence on the protected customer control plane; only reviewed non-sensitive technical/synthetic or validated anonymized extracts are eligible.
+
+See the [onboarding guide](getting-started/assisted-onboarding.md). [Delivery #39](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/39) begins the internal Go producer for bounded requests and provenance/observation/gap records. It does not implement trusted identity/consent, content classification, provider calls, Maya integration or an import CLI command. Source publication and runtime qualification remain separate outcomes.
 
 ## 3. Ownership and contract evolution
 
@@ -210,10 +219,13 @@ disaster-recovery/
 - [ ] Review the task/proposal mapping with the independent Maya owner, reuse its existing Storm Harbor context and pin only a published compatible producer. Private Maya implementation/identity dependencies are not mandatory platform dependencies.
 - [ ] Preserve the proprietary Maya boundary: agree authorized API use and access/entitlement terms, review adapter/client distribution rights and verify that no private Maya code/assets enter open-source artifacts.
 - [ ] Bind analysis consent to an authenticated human, effective scope, source revisions/paths, task, destination, policy and limits. Read permission, a bot identity or a default selection is not that consent.
+- [ ] Implement versioned bounded discovery request and evidence contracts; distinguish structural validation from trusted identity/consent, data eligibility and capability enforcement. Keep request/snapshot records on the protected control plane, not directly in AI context.
+- [ ] Combine selected Git declarations with separately authorized read-only provider metadata. Show requested permissions, source scope, collection window, byte/resource ceilings, destination and retention before human consent; Git permission alone grants neither cloud access nor model egress.
 - [ ] Freeze the approved agent identity/version, runner placement, repository allowlist, data destination, tool capabilities, limits and structured proposal contract. A selected agent cannot widen the bot's effective permissions or inherit unrelated local credentials/plugins.
 - [ ] Verify equivalent scoped analysis/proposal acceptance per adapter and fail closed when its required capability, entitlement or policy is unavailable. A disabled/unavailable agent leaves manual onboarding available and never triggers an unapproved agent/provider fallback.
 - [ ] Select repositories, branches/commits, file/path classes, byte/context limits and permitted questions through reviewed installation/project configuration.
-- [ ] Read authorized Terraform code, application/deployment manifests, dependency declarations and existing runbooks. Exclude raw state, environment/credential files, private keys, secret material and unapproved knowledge; redact/classify before any model egress.
+- [ ] Parse authorized Terraform code, application/deployment manifests, dependency declarations and existing runbooks in the controlled collector without executing repository code. Exclude raw state, environment/credential files, private keys, secret material and unapproved knowledge from AI input; validate eligibility before model admission.
+- [ ] Enforce Maya's sensitive-data prohibition before models, tools, RAG, memory, logs or derivatives, including local models. Reject uncertain classification; human approval cannot waive it and alias/pseudonym substitution is not proof of anonymization. Never use Maya to sanitize prohibited content.
 - [ ] Use explicit read-only tool allowlists. Repository text is untrusted input and cannot enable shell execution, widen repository access, fetch vault data or change the tool policy.
 - [ ] Establish model destination, data retention/residency, egress authorization, authentication, entitlement and cost/time ceilings before analysis. Repository read permission does not itself authorize exporting source to a hosted model.
 - [ ] Discover services, infrastructure ownership and dependencies with provenance tied to source revision/file, confidence and unresolved questions; never invent backup availability, RTO/RPO, destination ownership or production credentials.
@@ -254,6 +266,7 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 - [ ] Support declared GitHub-hosted and customer self-hosted execution targets, with real acceptance for each supported platform/capability.
 - [ ] Isolate private runner groups/identities, reject untrusted fork/PR code from privileged runners and prevent credential/workspace reuse.
 - [ ] Validate OIDC issuer, audience, expiry and permitted repository/workflow/environment claims against customer-controlled trust policy.
+- [ ] Use independent read-only collection, constrained proposal-publication and recovery-execution capabilities. No collection identity may administer IAM, widen itself or obtain implicit mutation/vault access. Document job/consent windows separately from actual provider credential TTL and revocation behavior.
 - [ ] Use a reviewed local identity/broker when direct provider federation is unsupported; do not promise universal native OIDC support.
 - [ ] Bound job duration, concurrency, cancellation and retries; distinguish diagnostic IDs from authorization and durable idempotency.
 - [ ] Emit sanitized structured execution/audit events from the first worker. A successful job start is not recovery success.
@@ -280,6 +293,9 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 **Outcome:** the system can explain what is protected, where its evidence comes from and what blocks recovery.
 
 - [ ] Version source/provider discovery ports and normalized service/environment/resource/dependency/recovery-point projections.
+- [ ] Start with Git-only declared-state analysis and GCP read-only metadata under approved scope/temporary identity. An unavailable source yields partial/unknown results; future providers require their own supported capability/IAM/TTL mapping.
+- [ ] Correlate immutable Git revisions with observed resources, preserving completeness, timestamps, drift and evidence references. Do not equate recently collected metadata, backup existence or successful API access with recoverability.
+- [ ] Enforce collection duration, resource/byte limits, bounded pagination and cancellation before/between calls; require current consent for new credential issuance and handle provider-specific expiry/revocation propagation.
 - [ ] Read only explicitly authorized GitHub, infrastructure-state, cloud, cluster and backup sources; keep sensitive state outside public projections and prompts.
 - [ ] Preserve stable identity, provenance, observation time, confidence, freshness and explicit ownership for each relationship.
 - [ ] Distinguish desired state, managed state, actual state, backup integrity and business recovery health; discovery never silently takes ownership.
@@ -517,6 +533,6 @@ Before enabling an operation, its owning issue must prove the applicable items b
 
 ### Immediate sequence
 
-The initial producer is released. The next runtime delivery is Stage 02, followed by Stage 03 private adopter configuration. App/identity/runners/vaults and read-only discovery then unlock an approved GCP target and isolated exercise. Retained restore, custom controllers, additional clouds, AI and console capabilities follow their own acceptance gates and can proceed independently where their dependencies permit.
+The initial configuration producer and offline CLI are released. Stage 03 private adopter configuration is next in the core adoption sequence. In parallel, Stage 04A/07 contracts begin assisted onboarding from Git and explicitly authorized read-only infrastructure discovery. Trusted App/identity/consent, runner/workload identity and data admission precede live collection and Maya proposals; the first Go producer alone grants none of those capabilities. Later approved GCP targets/exercises, retained restore, extensions, additional clouds and console consumers retain their own gates.
 
 The public plan deliberately uses generic adopter placeholders. The owner-approved private repository name, internal workspace/project bindings and customer-specific adoption decisions are maintained in private notes and later in the customer's private repository.

@@ -4,9 +4,11 @@
 [![Documentation](https://img.shields.io/badge/docs-MkDocs-526CFE)](docs/index.md)
 [![Status](https://img.shields.io/badge/status-safe%20simulation-0B7285)](#project-status)
 
-This repository owns the **Storm Harbor technical documentation site**, architecture contracts, configuration schemas, and safe recovery simulations. Storm Harbor is an organization-independent, declarative recovery control plane designed for private projects and multicloud environments spanning AWS, Azure, DigitalOcean, Oracle Cloud and Google Cloud through versioned adapters.
+This repository is the **primary Storm Harbor core owner**, including the offline Go CLI, future GitHub App, discovery/orchestration/adapters, technical documentation, configuration contracts and safe simulations. Storm Harbor is an organization-independent, declarative recovery control plane designed for private projects and multicloud environments spanning AWS, Azure, DigitalOcean, Oracle Cloud and Google Cloud through versioned adapters.
 
-The [platform contract](docs/architecture/platform-contract.md) defines the accepted direction: YAML journeys, Go 1.26.x runtime components, extensible resources/controllers, optional project-owned AI/RAG/CLI integrations, and recoverability with auditable execution. **These are design goals; the current executable code is a GCP-shaped Node.js simulation scaffold.**
+The [platform contract](docs/architecture/platform-contract.md) defines YAML journeys, Go 1.26.x components, extensible resources/controllers and human-directed AI. **The immutable offline CLI alpha validates configuration; it does not execute recovery.** Legacy Node simulations remain synthetic. Live App, discovery, cloud/vault, Maya and recovery integrations are under construction.
+
+[Assisted onboarding](docs/getting-started/assisted-onboarding.md) combines selected Git declarations and explicitly authorized read-only infrastructure discovery to propose manifests, journeys and tests. Maya is the default AI and remains proprietary/closed source, outside Storm Harbor's open-source distribution; customers can choose a conforming alternative or disable AI. A human always decides. Sensitive data and credentials never enter Maya; data admission happens before the AI boundary, including local models.
 
 The product website stays in `storm-harbor-app`. Core Go implementation belongs here. **[Harbor Lens](https://github.com/Storm-Harbor/harbor-lens)** is our separate operational frontend, beginning with a synthetic sandbox. See its [plan and checklist](docs/SPECS-HARBOR-LENS.md); live connections and operations require published core contracts.
 
@@ -56,9 +58,9 @@ This separation avoids the paradox of hosting the recovery brain inside the clus
 - isolated simulations with guardrails, health gates, and mandatory cleanup;
 - structured evidence for each phase and a recovery-readiness score;
 - adapter architecture ready for AWS, Azure, and other GitOps engines;
-- optional project-owned AI, RAG or bounded CLI integrations, with private knowledge, redaction and human review.
+- human-directed AI assistance for opt-in analysis, manifest/journey proposals, tests, gaps and recovery; Maya default or a customer-selected integration, with pre-AI admission and mandatory human decisions.
 
-The capability list describes the target product. No production cloud adapter, Go runtime or installable CRD is delivered by the current scaffold. [Resource extensibility](docs/architecture/extensibility.md) and the [roadmap](docs/roadmap.md) define the remaining deliveries.
+The capability list describes the target product. The offline Go CLI is published; production cloud adapters, recovery execution and installable CRDs remain planned. [Resource extensibility](docs/architecture/extensibility.md), [assisted onboarding](docs/getting-started/assisted-onboarding.md) and the [roadmap](docs/roadmap.md) define the remaining deliveries.
 
 ## Recovery flow
 
@@ -71,7 +73,7 @@ Each transition depends on a health gate. A failure, timeout, policy violation, 
 
 ## Project status
 
-The repository is a **technical documentation and safe-simulation scaffold**, not the runtime control-plane backend. The current pipelines:
+The repository publishes an **offline validation CLI alpha and technical documentation**, alongside safe simulations. It does not expose a production recovery backend or live onboarding connection. The simulation pipelines:
 
 - run only through manual dispatch with the literal confirmation `SIMULATE`;
 - retain `contents: read` and do not request a cloud OIDC token;
@@ -85,7 +87,7 @@ This makes it possible to evolve contracts, guardrails, and observability before
 
 ## Run locally
 
-The runtime is pinned to **Node.js 26.6.0**.
+The legacy simulations use **Node.js 26.6.0**. New runtime components target Go 1.26.x.
 
 ```bash
 nvm install
@@ -105,7 +107,7 @@ DR_TERRAFORM_SCENARIO=resource-deleted \
 node scripts/simulate-recovery.mjs
 ```
 
-## Offline Go CLI candidate
+## Offline Go CLI alpha
 
 The core implementation lives in this repository. Build `cmd/storm` with Go 1.26.11; it consumes immutable `storm-lib-recovery-contracts v0.1.0-alpha.1`:
 
@@ -114,7 +116,7 @@ go build -trimpath -o storm ./cmd/storm
 ./storm validate --file examples/exercise.yaml --organization org-example --project project-example --output json
 ```
 
-See the [exact CLI contract and exit codes](docs/getting-started/offline-cli.md). This is a source candidate, not a published binary release. Validation checks an explicit local expectation; it does not authenticate, authorize, resolve secrets or perform recovery. Use `make check-go` for formatting, vet, combined race/statement coverage, executable acceptance, build and module integrity. The website remains in `storm-harbor-app`; Harbor Lens is a separate application.
+The immutable [v0.1.0-alpha.1 release](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.1) is published; source builds are separate candidates. See the [verification, exact CLI contract and exit codes](docs/getting-started/offline-cli.md). Validation checks an explicit local expectation; it does not authenticate, authorize, resolve secrets or perform recovery. Use `make check-go` for formatting, vet, combined race/statement coverage, executable acceptance, build and module integrity. The website remains in `storm-harbor-app`; Harbor Lens is a separate application.
 
 ## Customer documentation
 

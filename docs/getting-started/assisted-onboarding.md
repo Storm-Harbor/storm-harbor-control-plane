@@ -1,0 +1,70 @@
+# Assisted onboarding from Git and infrastructure
+
+**Owner-approved direction: 2026-12-14. Implementation is staged, not an available cloud connection or recovery command.** The customer authorizes sources; Storm Harbor correlates reviewed Git declarations with explicitly permitted infrastructure observations; Maya proposes manifests, journeys and tests for a human to review. Customers can choose another conforming AI or disable AI. Maya remains proprietary and closed source.
+
+This extends [Stage 04A and Stage 07](../SPECS-CONTROL-PLANE.md) under [Journey #35](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/35) / [Epic #36](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/36). The first bounded producer is [delivery #39](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/39); no collector, credential exchange or Maya consumer is activated by that contract delivery.
+
+## Customer journey
+
+1. **Select Git sources.** Choose the App installation, permitted repositories, immutable revisions and path classes. Terraform, deployment manifests, workflows and runbooks help identify declared services and dependencies. Read permission does not authorize model egress, shell execution or access to every repository.
+2. **Approve a discovery session.** Select cloud accounts/projects, environments, regions and Kubernetes namespaces through private bindings. Inspect the requested read permissions, data classes/destination, runner placement, collection window, byte/resource limits and retention before an authenticated human consents.
+3. **Run an isolated temporary collector.** A pinned Go job uses a dedicated read-only identity in an allowed runner or customer environment. It parses selected files as data and queries only admitted provider metadata. It does not execute repository scripts, initialize Terraform providers, apply state, read secret values, download backups or change resources.
+4. **Inspect evidence and gaps.** Correlate desired Git state, authoritative managed-state references where permitted, observed resources and backup metadata. Keep source revision, observation time, completeness and provenance. Distinguish declared, observed, inferred and unknown; a failed/denied/partial query never proves a resource absent or healthy.
+5. **Discuss a proposal with Maya.** Admit only eligible technical inputs before any Maya model, retrieval, memory or logs. Maya explains dependencies, drafts a journey and asks about missing recovery objectives, target, region, lifetime, budget and policy. Do not invent these decisions or assume a backup can be restored.
+6. **Review and version the result.** A human corrects, rejects or accepts the diagram, proposed manifests, steps, success/failure scenarios and unresolved questions. A separate constrained capability opens a PR in the private DR repository. Source-application repositories remain read-only. Merge and execution remain human decisions with separate scopes.
+
+The outcome is a reviewable starting journey, not a promise of complete automatic discovery. A Git-only onboarding remains useful and labels unobserved infrastructure unknown. Without eligible AI input, local deterministic collection and human/manual authoring remain available; there is no unapproved provider fallback.
+
+## Temporary access and independent identities
+
+IAM defines permitted operations/resources. Workload identity authenticates the collector; a supported federation/token exchange supplies temporary credentials. Establish the initial trust and minimal roles through the customer's administrator and reviewed infrastructure owner. Generating bootstrap instructions does not apply them or grant permissions automatically.
+
+| Source | Proposed mechanism | Boundary |
+| --- | --- | --- |
+| GitHub | App installation token narrowed to selected repositories and read permissions | Tokens expire after one hour; path selection is an additional collector policy, not a GitHub per-path permission |
+| GCP | Workload Identity Federation, with direct access or scoped service-account impersonation as supported | Restrict issuer/audience/subject attributes and approved workflow/environment; grant only required read operations |
+| AWS | OIDC federation and a narrowly scoped STS role | Restrict trusted identity and repository/workflow context, role actions/resources and session limits |
+| Azure | Managed identity or Microsoft Entra workload identity federation | Restrict trusted issuer/subject/audience and scoped resource permissions |
+| Kubernetes | Dedicated workload identity and read-only RBAC for selected resources/namespaces | No Secrets, exec, write or cluster-administrator access; metadata/spec fields can still contain sensitive values |
+| Other providers | Adapter-qualified native identity, supported temporary broker session or narrowly scoped expiring credential | Never assume every provider supports identical federation, TTL or revocation; keep unavoidable credential material in a customer-controlled vault |
+
+See [GitHub installation tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app), [GitHub OIDC](https://docs.github.com/en/actions/concepts/security/openid-connect), [GCP federation](https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines), [AWS OIDC roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html) and [Entra federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation).
+
+Collection, proposal publication and recovery execution use separate identities/capabilities. A read-only session cannot create a target, retrieve vault credentials, run a test against infrastructure or start recovery. The collector does not receive IAM administration or permission to broaden its own access. Run only trusted, pinned collector code with credentials; never combine privileged collection with executing arbitrary PR/repository content or an unrestricted agent shell.
+
+Bound both the consent window and new credential issuance. Check current consent/access before each bounded phase; stop affected work after expiry, cancellation or revocation. Cloud token lifetime follows actual provider capabilities and is distinct from job duration. Removing trust can prevent new sessions without instantly invalidating every already issued credential; document the provider's effective revocation/propagation behavior and expire credentials conservatively. Do not persist tokens in manifests, prompts, logs, caches or artifacts.
+
+## Data admission before Maya
+
+The collector operates inside the customer's controlled boundary. It can encounter private or sensitive metadata while parsing permitted sources; read-only access does not make that metadata safe for AI. Use field allowlists and bounded deterministic parsing, suppress raw SDK/parser diagnostics, and keep sensitive source material and binding maps in authorized customer systems.
+
+**Maya must not accept sensitive data**, including in local models, prompts, attachments, tool results, KB/RAG, memory, logs or derivatives. Human consent cannot waive this admission rule. Classify and validate eligibility before any Maya admission; never send prohibited content to Maya/model tools for sanitization. Unknown eligibility denies admission. Tokenized/pseudonymous aliases alone do not establish anonymization; topology and relationships can remain identifying.
+
+Only reviewed non-sensitive technical/synthetic inputs or validated anonymized extracts can cross the boundary. Keep required authentication/scope metadata on the protected control plane and out of AI context. The source-to-alias map and real cloud/vault bindings stay local/private; the local deterministic layer fills approved references after human review. A structurally valid contract or an `eligible` label is not proof of non-sensitivity. A future adapter must enforce both platform policy and any stricter provider policy.
+
+The authoritative collection evidence stays in customer-controlled storage under an explicit retention/deletion policy. Keep secrets, raw Terraform state, kubeconfigs, private knowledge, backups and raw provider payloads out of Git and model input. Public examples and tests use synthetic data only.
+
+## Proposed outputs and human decisions
+
+| Output | Required contents |
+| --- | --- |
+| Inventory and dependency view | Source/revision/time, declared versus observed relationships, inference/unknown markers and completeness |
+| Candidate journey | Prerequisites, dependency order, proposed target choices, health/verification gates, bounded cancellation/cleanup and unresolved decisions |
+| Candidate manifests | Only fields supported by their released schema; missing inputs remain explicit, non-executable proposals |
+| Exercise/test outline | Synthetic success, failure, partial outcome and cancellation cases; expected evidence and assertions |
+| Gap report | Evidence references, unknown backup recoverability, missing objectives/bindings/permissions and human confirmation questions |
+
+For example, selected Git plus permitted GCP metadata might identify an application, Kubernetes workloads, a Cloud SQL database and object storage. The proposal can suggest preparing an isolated target through its infrastructure owner, verifying a recovery point, restoring data through compatible adapters, deploying a pinned application and checking service behavior. The customer decides objectives, placement, recovery point, impact and lifecycle; a list of backups alone does not establish integrity or restore compatibility.
+
+AI output is a proposal. A human always decides whether to accept it. Approving discovery, merging the proposal and approving the exact exercise/recovery plan are separate decisions. Execution later binds the authenticated human, immutable plan/target/actions/limits, policy and expiry; material changes or revoked/expired approval require renewed review, including emergencies. Maya cannot approve itself or alter the frozen plan.
+
+The current offline CLI accepts `RecoveryConfiguration` only. It has no import/discover/journey-generation command, and `spec.ai`, `spec.agent` and `spec.journey` are not new accepted fields. Journey outlines and analysis profiles remain separate planned contracts until their producers and consumers are qualified.
+
+## Incremental delivery and acceptance
+
+1. **Bounded contracts:** scoped collection requests, immutable Git references, limits and provenance/observation/gap records. The initial Go producer validates structure only; it does not authenticate consent, classify content or call a provider.
+2. **Trusted collection boundary:** App membership, authoritative consent, private source bindings, pinned jobs and temporary identities. Prove denial before calls for wrong/revoked/expired scope, untrusted workflows and excessive capabilities.
+3. **Git + GCP discovery:** deterministic repository parsing and read-only provider metadata with limits, pagination, cancellation, staleness/partial-result handling and durable evidence. Add other providers through separately tested adapters.
+4. **Admitted proposal generation:** reviewed projection/admission mapping to Maya or an approved alternative, typed outputs, missing-input questions and constrained private PR publication. Qualify per-task accuracy, human correction/rejection, injection resistance and zero unapproved effects.
+
+Before a pilot, test cross-project denial, credential expiry/revocation, source access removal, mixed/partial evidence, conflicting desired/observed state, byte/resource ceilings, sensitive-data canaries and uncertain classification. Prove canaries never reach the model, RAG, memory, logs or artifacts. Approving a plan never authorizes prohibited data admission. Live integration needs actual sandbox evidence; contract tests are not proof that any cloud or Maya connection works.

@@ -4,6 +4,8 @@ Start here to follow Storm Harbor while it is being built. The intended experien
 
 Use the [complete plan and checklists](../SPECS-CONTROL-PLANE.md) to follow every implementation/adoption stage, its dependencies and its acceptance gates.
 
+The accepted [assisted onboarding](assisted-onboarding.md) combines authorized Git sources and temporary, read-only infrastructure discovery to propose manifests, journeys and tests. The customer reviews and decides; the integration is under construction, not a live import command.
+
 ## What you can use today
 
 | Capability | Availability |

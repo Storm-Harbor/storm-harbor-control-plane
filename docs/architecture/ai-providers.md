@@ -22,6 +22,8 @@ The old Codex/Gemini profile identifiers and model strings in mock fixtures are 
 
 Each project chooses endpoint/transport, adapter version, identity reference, permitted task types and tools, input/output schemas, timeout, byte/cost limits, data classes, egress and retention policy. A CLI adapter runs in a bounded worker with a fixed executable and argument schema; it never exposes an unrestricted shell.
 
+Every task input must pass the applicable admission policy before entering the AI boundary. For Maya this prohibits sensitive data even in local models; private placement, consent or redaction labels do not establish eligibility by themselves.
+
 | Task | Minimum authorized input | Structured proposal |
 | --- | --- | --- |
 | Repository analysis | opted-in repository revisions and permitted paths | services, ownership, gaps and candidate manifest references |
@@ -61,6 +63,10 @@ Before a runtime consumer is written, agree and publish compatible task/proposal
 Maya and alternate adapters must pass equivalent scope, proposal, egress, human-decision and failure acceptance. Unsupported capabilities stay unavailable. Maya development can proceed in parallel; changing the Storm Harbor default neither publishes Maya nor activates a store, source index, credential, hosted inference service or recovery tool.
 
 ## Assisted repository onboarding
+
+The owner approved the [Git + read-only infrastructure onboarding flow](../getting-started/assisted-onboarding.md) on 2026-12-14. A temporary Go collector with minimum IAM/workload identity correlates selected sources; Maya receives no tokens, direct cloud access or raw provider payloads. Collection, proposal writing and recovery execution remain separate capabilities and human decisions.
+
+Maya must not accept sensitive data, including through local models, tool results, RAG, memory, logs or derivatives. Enforce eligibility before admission; unknown classification denies, human consent cannot waive it, and pseudonyms are not proof of anonymity. Sensitive material is never sent to Maya to sanitize. Required identity/scope metadata remains on the protected control plane rather than AI context. Only reviewed non-sensitive technical/synthetic or validated anonymized extracts can be used; otherwise keep processing deterministic/local and human-directed outside Maya.
 
 The planned initial use is a scoped, opt-in analysis of selected repository revisions to propose recovery YAML and a journey outline in a PR. The bot identifies infrastructure/application dependencies and reports missing objectives, backup information and target choices. It does not invent missing facts, execute recovery or retrieve secrets. Operators manually register vault bindings without putting credential values in Git or model context. Human review remains mandatory before accepting either the manifests or the journey.
 
