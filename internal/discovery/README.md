@@ -31,6 +31,12 @@ The collector must enforce actual bytes/resources/time before and between reads.
 
 ## Trust and data boundaries
 
+### Effective scope before consent
+
+Delivery [#45](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/45) adds the internal `CollectionAuthorization` entry point. The inbound adapter supplies the verified human's canonical actor reference and a selected organization/project pair. The entry point validates the discovery request against that pair and checks current membership and discovery policy before the consent lookup. The authority must return the exact actor, organization and project, including active membership and explicit discovery permission.
+
+Each attempt reads a current decision. A removed permission, revoked membership, foreign response, cancellation or unavailable authority stops the attempt before consent. The membership port requires an authoritative implementation that observes expiration and revocation. These source-level checks use synthetic fixtures. Identity verification, the production membership store and enforcement between collection reads require their own wiring and acceptance.
+
 ### Human consent before collection
 
 Delivery [#42](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/42) adds the internal `ConsentGate`. Its caller supplies the canonical human actor and effective scope from an authenticated inbound boundary. The gate validates the request against that scope before consulting the authority. Its lookup carries the actor, organization, project and consent reference. The authority reads current membership, policy, selected source permissions and the approved request under the same scope.
