@@ -177,5 +177,9 @@ type Violation struct {
 func (v *Violation) Error() string { return string(v.Code) }
 
 func violation(code Code) error {
-	return &Violation{Code: code, Module: "storm-discovery", Category: "validation", Key: "discovery." + string(code)}
+	return failure(code, "validation")
+}
+
+func failure(code Code, category string) error {
+	return &Violation{Code: code, Module: "storm-discovery", Category: category, Key: "discovery." + string(code)}
 }
