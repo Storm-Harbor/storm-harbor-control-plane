@@ -1,0 +1,106 @@
+package discovery
+
+import (
+	"context"
+	"reflect"
+	"time"
+
+	recovery "github.com/Storm-Harbor/storm-lib-recovery-contracts"
+)
+
+const (
+	CollectionDenied               Code = "COLLECTION_DENIED"
+	CollectionAuthorityUnavailable Code = "COLLECTION_AUTHORITY_UNAVAILABLE"
+	CollectionCheckCancelled       Code = "COLLECTION_CHECK_CANCELLED"
+)
+
+// CollectionPrincipal is supplied by the trusted inbound identity boundary
+// after authenticating the human and selecting their effective scope. ActorRef
+// is a canonical local reference resolved from the verified issuer and subject.
+// Keep this type out of request decoding and job payloads.
+type CollectionPrincipal struct {
+	ActorRef string
+	Scope    recovery.Scope
+}
+
+// ConsentLookup keys the authority check to the authenticated actor and scope.
+// ConsentRef selects a record within that scope.
+type ConsentLookup struct {
+	Principal  CollectionPrincipal
+	ConsentRef string
+}
+
+// CollectionConsent represents the authority's current decision inputs for a
+// lookup. CurrentPolicyRef is the effective immutable policy revision. The
+// authority resolves source bindings and checks read-only access for the
+// approved request under that policy, including their permitted paths and
+// placement. Aliases used by an approved request must resolve to fixed bindings.
+type CollectionConsent struct {
+	ActorRef         string
+	Approved         Request
+	CurrentPolicyRef string
+	MembershipActive bool
+	SourcesAllowed   bool
+	Revoked          bool
+	ValidFrom        time.Time
+	ExpiresAt        time.Time
+}
+
+// CollectionAuthority reads consent, membership, policy and source access with
+// one scoped, current decision. It must honor context cancellation and avoid
+// stale decisions. Return a zero record for absent or inaccessible consent and
+// an error for an unavailable authority. Only trusted adapters implement this
+// port. Provider credentials and raw source data are outside its contract.
+type CollectionAuthority interface {
+	ResolveCollectionConsent(context.Context, ConsentLookup) (CollectionConsent, error)
+}
+
+// ConsentGate checks the approving human's access to begin a collection. It
+// obtains a fresh authority decision on every call. Execution, reauthorization
+// during collection and workload credentials belong to later consumers.
+type ConsentGate struct {
+	authority CollectionAuthority
+	now       func() time.Time
+}
+
+func NewConsentGate(authority CollectionAuthority) ConsentGate {
+	return ConsentGate{authority: authority, now: time.Now}
+}
+
+// Check requires exact reviewed inputs, including source order and all limits.
+// The collection window must fit inside the remaining consent window. A nil
+// result records a decision at the time of this check, with no reusable token.
+func (g ConsentGate) Check(ctx context.Context, principal CollectionPrincipal, request Request) error {
+	if ctx.Err() != nil {
+		return failure(CollectionCheckCancelled, "cancellation")
+	}
+	if !alias(principal.ActorRef) {
+		return failure(CollectionDenied, "authorization")
+	}
+	if err := request.Validate(principal.Scope); err != nil {
+		return err
+	}
+	if g.authority == nil {
+		return failure(CollectionAuthorityUnavailable, "dependency")
+	}
+
+	consent, err := g.authority.ResolveCollectionConsent(ctx, ConsentLookup{Principal: principal, ConsentRef: request.ConsentRef})
+	if ctx.Err() != nil {
+		return failure(CollectionCheckCancelled, "cancellation")
+	}
+	if err != nil {
+		return failure(CollectionAuthorityUnavailable, "dependency")
+	}
+	if consent.ActorRef != principal.ActorRef || !consent.MembershipActive || !consent.SourcesAllowed || consent.Revoked ||
+		consent.CurrentPolicyRef != request.PolicyRef || !reflect.DeepEqual(consent.Approved, request) {
+		return failure(CollectionDenied, "authorization")
+	}
+
+	now := g.now()
+	if !validTime(now) || !validTime(consent.ValidFrom) || !validTime(consent.ExpiresAt) ||
+		now.Before(consent.ValidFrom) || !now.Before(consent.ExpiresAt) ||
+		now.Add(time.Duration(request.Limits.DurationSeconds)*time.Second).After(consent.ExpiresAt) {
+		return failure(CollectionDenied, "authorization")
+	}
+	return nil
+}

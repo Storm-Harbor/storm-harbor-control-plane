@@ -31,6 +31,14 @@ The collector must enforce actual bytes/resources/time before and between reads.
 
 ## Trust and data boundaries
 
+### Human consent before collection
+
+Delivery [#42](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/42) adds the internal `ConsentGate`. Its caller supplies the canonical human actor and effective scope from an authenticated inbound boundary. The gate validates the request against that scope before consulting the authority. Its lookup carries the actor, organization, project and consent reference. The authority reads current membership, policy, selected source permissions and the approved request under the same scope.
+
+A decision applies to the exact approved request, including source order, Git revisions, bindings and limits. Source bindings and policy references need immutable revisions in the authority adapter. Authorization covers a window that starts at `ValidFrom` and ends at `ExpiresAt`. The gate samples server time after the authority lookup and requires the entire collection duration to fit in the remaining window. Wrong-scope inputs are rejected before lookup. Missing, revoked, expired and mismatched consent share a typed denial, and authority errors return a safe dependency outcome.
+
+The gate checks permission to start collection at the time of each call. Wiring is pending for authenticated identity, authoritative persistence, workload token exchange, and enforcement between source reads and across revocation. Each future adapter must bound its lookup using the request context. A successful decision belongs to collection only. Proposal publication, admission to Maya and exercise execution each require their own authorization.
+
 The caller supplies expected scope separately. Validation does not authenticate that caller, resolve or verify a human consent/policy reference, authorize a source or grant IAM access. The logical request ID is correlation, not approved-plan identity, replay resistance or idempotency. Actual identity, revocation, source selection, approval consumption and durable evidence need authoritative ports and their own acceptance.
 
 All records remain on the protected customer control plane. They contain no raw source/state, arbitrary provider payload, secret value or free-form metadata slot, but identifiers and topology can still be sensitive. Neither structural validity nor alias substitution proves non-sensitivity/anonymization. These records must never be passed directly to Maya. Its independent pre-admission policy rejects sensitive/uncertain data before any model, tools, RAG, memory or logs, even in local models; human consent cannot waive it. The reviewed eligible projection/Maya mapping remains a later contract and consumer delivery. No proprietary Maya source, corpus or private client dependency is incorporated here.
