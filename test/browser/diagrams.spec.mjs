@@ -48,7 +48,7 @@ test('inspect dependencies, zoom, fit and expanded view preserve meaning and key
   await expect(figure).toHaveAttribute('data-zoom','1');
   const expand=figure.getByRole('button',{name:'Expand diagram',exact:true});
   await expand.focus();await page.keyboard.press('Enter');
-  const dialog=page.getByRole('dialog');
+  const dialog=page.getByRole('dialog',{name:/expanded diagram/});
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button',{name:'Close expanded view'})).toBeFocused();
   await expect(dialog.locator('.joint-diagram__selection')).toContainText('Cloud SQL');
