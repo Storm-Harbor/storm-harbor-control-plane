@@ -50,10 +50,11 @@ test('inspect dependencies, zoom, fit and expanded view preserve meaning and key
   await expand.focus();await page.keyboard.press('Enter');
   const dialog=page.getByRole('dialog',{name:/expanded diagram/});
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button',{name:'Expand diagram',exact:true})).toBeDisabled();
   await expect(dialog.getByRole('button',{name:'Close expanded view'})).toBeFocused();
   await expect(dialog.locator('.joint-diagram__selection')).toContainText('Cloud SQL');
   await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);await expect(expand).toBeFocused();
+  await expect(dialog).toHaveCount(0);await expect(expand).toBeEnabled();await expect(expand).toBeFocused();
   await figure.screenshot({path:testInfo.outputPath('docs-inventory-desktop.png'),style:'.md-header,.md-banner {visibility:hidden!important}'});
 });
 

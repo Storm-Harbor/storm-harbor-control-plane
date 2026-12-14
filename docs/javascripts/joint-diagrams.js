@@ -273,9 +273,9 @@ function renderDiagram(source, index) {
   const close=element('button','joint-diagram-dialog__close','Close expanded view');close.type='button';close.addEventListener('click',()=>dialog.close());dialog.append(close);
   const placeholder=document.createComment('diagram location');
   let expand;
-  expand=button('Expand','Expand diagram',()=>{shell.before(placeholder);document.body.append(dialog);dialog.append(shell);dialog.showModal();close.focus();});
-  expand.setAttribute('aria-haspopup','dialog');
-  dialog.addEventListener('close',()=>{placeholder.replaceWith(shell);dialog.remove();expand.focus();});
+  expand=button('Expand','Expand diagram',()=>{if(dialog.open)return;shell.before(placeholder);document.body.append(dialog);dialog.append(shell);dialog.showModal();expand.disabled=true;expand.textContent='Expanded';expand.setAttribute('aria-expanded','true');close.focus();});
+  expand.setAttribute('aria-haspopup','dialog');expand.setAttribute('aria-expanded','false');
+  dialog.addEventListener('close',()=>{placeholder.replaceWith(shell);dialog.remove();expand.disabled=false;expand.textContent='Expand';expand.setAttribute('aria-expanded','false');expand.focus();});
   selector.addEventListener('change',()=>inspect(selector.value,true));
   paper.on('element:pointerclick',view=>{if(model.nodes.has(view.model.id))inspect(view.model.id);});
   let start;
