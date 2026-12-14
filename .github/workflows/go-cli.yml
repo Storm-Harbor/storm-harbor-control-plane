@@ -32,7 +32,7 @@ jobs:
           cache: true
       - name: Check formatting and static analysis
         run: |
-          test -z "$(gofmt -l cmd/storm/*.go cmd/storm-package/*.go internal/cli/*.go internal/release/*.go test/acceptance/*.go)"
+          test -z "$(gofmt -l cmd/storm/*.go cmd/storm-package/*.go internal/cli/*.go internal/discovery/*.go internal/release/*.go test/acceptance/*.go)"
           go vet ./...
           go mod verify
           go mod tidy -diff
