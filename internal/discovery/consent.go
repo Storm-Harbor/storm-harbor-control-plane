@@ -14,10 +14,9 @@ const (
 	CollectionCheckCancelled       Code = "COLLECTION_CHECK_CANCELLED"
 )
 
-// CollectionPrincipal is supplied by the trusted inbound identity boundary
-// after authenticating the human and selecting their effective scope. ActorRef
-// is a canonical local reference resolved from the verified issuer and subject.
-// Keep this type out of request decoding and job payloads.
+// CollectionPrincipal binds an authenticated human to their authorized scope.
+// ActorRef is a canonical local reference resolved from the verified issuer
+// and subject. Keep this type out of request decoding and job payloads.
 type CollectionPrincipal struct {
 	ActorRef string
 	Scope    recovery.Scope
@@ -71,15 +70,13 @@ func NewConsentGate(authority CollectionAuthority) ConsentGate {
 // The collection window must fit inside the remaining consent window. A nil
 // result records a decision at the time of this check, with no reusable token.
 func (g ConsentGate) Check(ctx context.Context, principal CollectionPrincipal, request Request) error {
-	if ctx.Err() != nil {
-		return failure(CollectionCheckCancelled, "cancellation")
-	}
-	if !alias(principal.ActorRef) {
-		return failure(CollectionDenied, "authorization")
-	}
-	if err := request.Validate(principal.Scope); err != nil {
+	if err := validateCollectionAttempt(ctx, principal.ActorRef, principal.Scope, request); err != nil {
 		return err
 	}
+	return g.checkConsent(ctx, principal, request)
+}
+
+func (g ConsentGate) checkConsent(ctx context.Context, principal CollectionPrincipal, request Request) error {
 	if g.authority == nil {
 		return failure(CollectionAuthorityUnavailable, "dependency")
 	}
@@ -103,4 +100,14 @@ func (g ConsentGate) Check(ctx context.Context, principal CollectionPrincipal, r
 		return failure(CollectionDenied, "authorization")
 	}
 	return nil
+}
+
+func validateCollectionAttempt(ctx context.Context, actorRef string, selected recovery.Scope, request Request) error {
+	if ctx.Err() != nil {
+		return failure(CollectionCheckCancelled, "cancellation")
+	}
+	if !alias(actorRef) {
+		return failure(CollectionDenied, "authorization")
+	}
+	return request.Validate(selected)
 }
