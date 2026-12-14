@@ -12,7 +12,7 @@ hide:
     <p class="home-hero__eyebrow">Declarative multicloud recovery</p>
     <h1 id="home-title">Storm Harbor <span>Control Plane</span></h1>
     <p class="home-hero__lead">Know what will recover before an incident.</p>
-    <p class="home-hero__summary">A cloud-independent recovery control plane for private projects: versioned YAML journeys, Go controllers, optional project-owned AI and auditable recovery. Explore the public synthetic Lens demo, validate manifests with the offline CLI alpha, and follow the planned recovery architecture. Production execution is still in development.</p>
+    <p class="home-hero__summary">A cloud-independent recovery control plane for private projects: versioned YAML journeys, Go controllers, human-directed AI and auditable recovery. Maya is the default AI, with customer-selected alternatives; people always decide. Explore the public synthetic Lens demo, validate manifests with the offline CLI alpha, and follow the planned architecture. AI integration and production recovery are still in development.</p>
     <div class="home-hero__actions">
       <a href="getting-started/" class="md-button md-button--primary">Get started</a>
       <a href="https://lens.stormharbor.io" class="md-button" target="_blank" rel="noreferrer">Explore Lens demo ↗</a>
