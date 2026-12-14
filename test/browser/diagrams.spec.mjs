@@ -106,9 +106,25 @@ test('both color schemes keep the same diagram labels and readable controls',asy
   const fills=[];
   for(const scheme of ['light','dark']) {
     await page.emulateMedia({colorScheme:scheme});await page.goto('architecture/inventory/');
+    if(await page.locator('body').getAttribute('data-md-color-scheme')!==`storm-harbor-${scheme}`) {
+      await page.getByTitle(scheme==='dark'?'Use dark theme':'Use light theme',{exact:true}).click();
+    }
+    await expect(page.locator('body')).toHaveAttribute('data-md-color-scheme',`storm-harbor-${scheme}`);
     await expect(page.locator('.joint-diagram')).toHaveAttribute('data-ready','true');
     await expect(page.locator('.joint-card-label').first()).toContainText('checkout-service');
     fills.push(await page.locator('.joint-card-label').first().evaluate(el=>getComputedStyle(el).fill));
+    const contrast=await page.locator('.md-banner').evaluate(banner=>{
+      const luminance=color=>{
+        const rgb=color.match(/[\d.]+/g).slice(0,3).map(Number).map(value=>{
+          value/=255;return value<=.04045?value/12.92:((value+.055)/1.055)**2.4;
+        });
+        return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+      };
+      const foreground=luminance(getComputedStyle(banner.querySelector('.md-banner__inner')).color);
+      const background=luminance(getComputedStyle(banner).backgroundColor);
+      return (Math.max(foreground,background)+.05)/(Math.min(foreground,background)+.05);
+    });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
   }
   expect(fills[0]).not.toBe(fills[1]);
 });

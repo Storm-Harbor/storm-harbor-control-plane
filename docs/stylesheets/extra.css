@@ -564,3 +564,6 @@ html { scroll-padding-top: 4rem; }
 .joint-diagram__alternative summary::before { display:none; }
 .joint-diagram__alternative table { margin: .8rem 1rem; width:calc(100% - 2rem); }
 .md-typeset .home-hero { margin: 0 0 2rem; border-radius: .8rem; }
+.md-banner, .md-banner__inner { color: #dbeafe; }
+.md-banner strong { color: #fff; }
+.md-typeset .joint-diagram__caption { margin:0; max-width:none; text-align:start; font-style:normal; }
