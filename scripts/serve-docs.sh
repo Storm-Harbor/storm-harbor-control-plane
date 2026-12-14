@@ -6,6 +6,10 @@ readonly PROJECT_DIRECTORY="$(cd -- "${SCRIPT_DIRECTORY}/.." && pwd)"
 readonly DOCS_VENV="${PROJECT_DIRECTORY}/.venv-docs"
 readonly REQUIREMENTS_FILE="${PROJECT_DIRECTORY}/requirements-docs.txt"
 
+cd "${PROJECT_DIRECTORY}"
+node --run check:runtime
+npm ci --ignore-scripts
+
 command -v python3 >/dev/null 2>&1 || {
   echo "Error: python3 was not found in PATH." >&2
   exit 1
