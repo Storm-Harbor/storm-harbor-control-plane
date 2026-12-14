@@ -1,5 +1,7 @@
 # Inventory and dependency graph
 
+The owner approved [assisted onboarding from Git and infrastructure](../getting-started/assisted-onboarding.md) on 2026-12-14. Correlate declared sources with explicitly authorized read-only observations, using temporary collection identity. Preserve provenance, partial/unknown results and drift; discovery does not establish recoverability or authorize mutation. Maya receives only inputs that pass admission outside any AI boundary, and humans decide whether to accept proposed journeys.
+
 ## Central unit: service
 
 The inventory starts with the business service, not the cloud resource. Technical assets exist to explain whether that service can be recovered.
