@@ -13,3 +13,8 @@ playwright-report/
 .artifacts/
 *.test
 *.exe
+
+# Built from pinned browser dependencies by the MkDocs hook
+docs/assets/generated/
+__pycache__/
+*.py[cod]

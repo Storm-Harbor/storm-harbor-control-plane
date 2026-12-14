@@ -1,14 +1,5 @@
-(() => {
-  const palette = {
-    blue: "var(--joint-blue)",
-    cyan: "var(--joint-cyan)",
-    gold: "var(--joint-gold)",
-    paper: "var(--joint-surface)",
-    ink: "var(--joint-ink)",
-    muted: "var(--joint-muted)",
-    line: "var(--joint-line)",
-    red: "var(--joint-red)"
-  };
+import {dia, shapes} from "@joint/core";
+import {graphlib, layout} from "@dagrejs/dagre";
 
   const clean = (value = "") => value
     .replace(/<br\s*\/?\s*>/gi, "\n")
@@ -93,176 +84,231 @@
     return model;
   }
 
-  function nodeTheme(node) {
-    const key = (node.theme || node.group || "").toLowerCase();
-    if (/reject|protected|fail/.test(key)) return { fill: "var(--joint-surface-red)", stroke: palette.red, accent: palette.red };
-    if (/proof|persist|evidence|record|business/.test(key)) return { fill: "var(--joint-surface)", stroke: palette.cyan, accent: palette.cyan };
-    if (/gate|core|control|govern|policy|management|done|cleanup/.test(key) || node.kind === "decision") return { fill: "var(--joint-surface-gold)", stroke: palette.gold, accent: palette.gold };
-    if (/entry|scenario|source|experience|identity|api|pipeline|phase|observe|next|recovery/.test(key)) return { fill: "var(--joint-surface-blue)", stroke: palette.blue, accent: palette.blue };
-    return { fill: palette.paper, stroke: palette.line, accent: palette.muted };
-  }
 
-  function ranks(model) {
-    const result = new Map([...model.nodes.keys()].map((id) => [id, 0]));
-    const ordered = [...model.nodes.values()];
-    const order = new Map(ordered.map((node, index) => [node.id, index]));
-    const forward = model.edges.filter((edge) => edge.source !== edge.target && order.get(edge.source) <= order.get(edge.target));
-    for (let pass = 0; pass < ordered.length; pass += 1) {
-      let changed = false;
-      for (const edge of forward) {
-        const next = Math.max(result.get(edge.target) || 0, (result.get(edge.source) || 0) + 1);
-        if (next !== result.get(edge.target)) { result.set(edge.target, next); changed = true; }
+const instances = new Set();
+const palette = {
+  component: ['var(--joint-surface-blue)', 'var(--joint-blue)', 'Component'],
+  decision: ['var(--joint-surface-gold)', 'var(--joint-gold)', 'Decision'],
+  evidence: ['var(--joint-surface-green)', 'var(--joint-green)', 'Evidence'],
+  rejection: ['var(--joint-surface-red)', 'var(--joint-red)', 'Stop / reject'],
+};
+const element = (tag, className = '', text) => {
+  const node = document.createElement(tag);
+  if(className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+function category(node) {
+  const value = `${node.id} ${node.theme || ''}`.toLowerCase();
+  if (/reject|fail|cancel/.test(value)) return 'rejection';
+  if (/proof|evidence|persist|record|business/.test(value)) return 'evidence';
+  if (node.kind === 'decision' || /gate|policy|govern/.test(value)) return 'decision';
+  return 'component';
+}
+function addCard(graph, node, position, width = 228, height = 108) {
+  const [fill, stroke, kind] = palette[category(node)];
+  const cell = new shapes.standard.Rectangle({
+    id: node.id, position, size: {width, height},
+    markup: [{tagName:'rect',selector:'body'}, {tagName:'rect',selector:'accent'}, {tagName:'text',selector:'kind'}, {tagName:'text',selector:'label'}],
+    attrs: {
+      body: {width:'calc(w)',height:'calc(h)',rx:8,ry:8,fill,stroke,strokeWidth:1.3,cursor:'pointer'},
+      accent: {x:0,y:14,width:3,height:height-28,fill:stroke,rx:1},
+      kind: {text:kind.toUpperCase(),x:16,y:24,fontSize:10,fontWeight:700,fontFamily:'system-ui, sans-serif',fill:stroke,letterSpacing:1},
+      label: {class:'joint-card-label',textWrap:{text:node.label,width:width-32,height:height-43},x:16,y:39,textAnchor:'start',textVerticalAnchor:'top',fontSize:14,fontWeight:600,fontFamily:'system-ui, sans-serif',fill:'var(--joint-ink)',cursor:'pointer'},
+    },
+  });
+  graph.addCell(cell);
+  return cell;
+}
+function addLink(graph, edge, options = {}) {
+  const link = new shapes.standard.Link({
+    ...options,
+    attrs:{line:{stroke:'var(--joint-line)',strokeWidth:1.6,strokeDasharray:edge.dashed?'6 5':'0',targetMarker:{type:'path',d:'M 8 -4 0 0 8 4 z',fill:'var(--joint-line)',stroke:'none'}}},
+    connector:{name:'rounded',args:{radius:10}},
+  });
+  if (edge.label) link.appendLabel({attrs:{text:{text:edge.label,fill:'var(--joint-ink)',fontFamily:'system-ui, sans-serif',fontSize:12,fontWeight:500},rect:{fill:'var(--joint-canvas)',stroke:'var(--joint-border)',rx:4,ry:4}},position:{distance:.5,offset:-14}});
+  graph.addCell(link);
+  link.toBack();
+}
+function renderGraph(model, graph, narrow) {
+  const engine = new graphlib.Graph({multigraph:true,compound:true});
+  const declared = model.direction === 'TD' ? 'TB' : model.direction;
+  engine.setGraph({rankdir:(narrow||model.nodes.size>8) && /LR|RL/.test(declared)?'TB':declared,nodesep:44,ranksep:110,edgesep:28,marginx:40,marginy:56});
+  engine.setDefaultEdgeLabel(() => ({}));
+  for (const [id,label] of model.groups) engine.setNode(`group:${id}`, {label});
+  for (const node of model.nodes.values()) {
+    engine.setNode(node.id,{width:228,height:108});
+    if (node.group) engine.setParent(node.id,`group:${node.group}`);
+  }
+  model.edges.forEach((edge,index) => engine.setEdge(edge.source,edge.target,{width:edge.label?Math.min(300,edge.label.length*7+24):0,height:edge.label?36:0},String(index)));
+  layout(engine);
+  for (const [id,label] of model.groups) {
+    const group = engine.node(`group:${id}`);
+    if (!group.width) continue;
+    graph.addCell(new shapes.standard.Rectangle({id:`group:${id}`,position:{x:group.x-group.width/2,y:group.y-group.height/2},size:{width:group.width,height:group.height},attrs:{body:{fill:'var(--joint-group)',stroke:'var(--joint-border)',strokeDasharray:'6 5',rx:12,ry:12},label:{text:label,x:16,y:20,textAnchor:'start',textVerticalAnchor:'top',textWrap:{width:group.width-32,height:28},fontSize:11,fontWeight:700,fontFamily:'system-ui, sans-serif',fill:'var(--joint-muted)'},root:{pointerEvents:'none'}}}));
+  }
+  for (const node of model.nodes.values()) {
+    const point = engine.node(node.id);
+    addCard(graph,node,{x:point.x-114,y:point.y-54});
+  }
+  model.edges.forEach((edge,index) => {
+    const route = engine.edge(edge.source,edge.target,String(index));
+    addLink(graph,edge,{source:{id:edge.source},target:{id:edge.target},vertices:route.points.slice(1,-1)});
+  });
+  // Containers stay behind links and cards.
+  for (const id of model.groups.keys()) graph.getCell(`group:${id}`)?.toBack();
+}
+function renderSequence(model, graph, narrow) {
+  const nodes = [...model.nodes.values()];
+  if (narrow) {
+    // A readable chronological trace complements the wide participant-lane view.
+    let y = 28;
+    model.edges.forEach((edge,index) => {
+      const from = model.nodes.get(edge.source).label;
+      const to = model.nodes.get(edge.target).label;
+      addCard(graph,{id:`message:${index}`,label:`${index+1}. ${from}\n→ ${to}\n${edge.label}`,kind:'node'},{x:30,y},310,142);
+      if (index) addLink(graph,{},{source:{id:`message:${index-1}`},target:{id:`message:${index}`}});
+      y += 180;
+    });
+    return;
+  }
+  const gap = 286;
+  nodes.forEach((node,index) => addCard(graph,node,{x:28+index*gap,y:28}));
+  nodes.forEach((node,index) => {
+    const x = 142 + index*gap;
+    const line = new shapes.standard.Link({source:{x,y:136},target:{x,y:180+model.edges.length*84},attrs:{line:{stroke:'var(--joint-border)',strokeDasharray:'5 5',targetMarker:null}}});
+    graph.addCell(line); line.toBack();
+  });
+  model.edges.forEach((edge,index) => {
+    const source = nodes.findIndex(node=>node.id===edge.source);
+    const target = nodes.findIndex(node=>node.id===edge.target);
+    const y = 186 + index*84;
+    const x = 142 + source*gap;
+    addLink(graph,edge,{source:{x,y},target:{x:142+target*gap,y:source===target?y+32:y},vertices:source===target?[{x:x+90,y},{x:x+90,y:y+32}]:[]});
+  });
+}
+function titleBefore(source, index) {
+  const headings = [...document.querySelectorAll('h1,h2,h3')];
+  const before = headings.filter(heading => heading.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING);
+  return before.at(-1)?.textContent.replace(/¶/g,'').trim() || `Diagram ${index+1}`;
+}
+function renderDiagram(source, index) {
+  const model = parse(source.textContent);
+  if (!model.nodes.size) return;
+  for (const edge of model.edges) if (!model.nodes.has(edge.source) || !model.nodes.has(edge.target)) throw new Error('Undefined diagram endpoint');
+  const title = titleBefore(source,index);
+  const shell = element('figure','joint-diagram');
+  shell.setAttribute('aria-label',title);
+  shell.dataset.nodes = model.nodes.size;
+  shell.dataset.edges = model.edges.length;
+  const toolbar = element('div','joint-diagram__toolbar');
+  const heading = element('div','joint-diagram__heading');
+  heading.append(element('span','joint-diagram__eyebrow','INTERACTIVE ARCHITECTURE'),element('strong','',title));
+  const actions = element('div','joint-diagram__actions');
+  function button(text,label,action) {
+    const control = element('button','',text); control.type='button';control.setAttribute('aria-label',label);control.addEventListener('click',action);actions.append(control);return control;
+  }
+  toolbar.append(heading,actions);
+  const viewport = element('div','joint-diagram__viewport');
+  viewport.tabIndex=0;viewport.setAttribute('role','region');viewport.setAttribute('aria-label','Diagram canvas. Scroll to explore. Use the controls to zoom.');
+  const stage = element('div','joint-diagram__stage');
+  const host = element('div','joint-diagram__paper');
+  stage.append(host);viewport.append(stage);
+  const caption = element('figcaption','joint-diagram__caption',`${model.nodes.size} components · ${model.edges.length} connections · design illustration, not live infrastructure`);
+  const inspector = element('div','joint-diagram__inspector');
+  const selectorLabel = element('label','','Inspect a component');
+  const selector = element('select');
+  selector.setAttribute('aria-label','Inspect a component');
+  for (const node of model.nodes.values()) {const option=element('option','',node.label.replaceAll('\n',' · '));option.value=node.id;selector.append(option);}
+  selectorLabel.append(selector);
+  const description = element('div','joint-diagram__selection');
+  description.setAttribute('aria-live','polite');
+  inspector.append(selectorLabel,description);
+  const alternative = element('details','joint-diagram__alternative');
+  alternative.append(element('summary','','Text alternative and diagram source'));
+  const table = element('table');
+  const tableHead = element('thead'); const headingRow=element('tr');
+  for (const text of ['Source','Target','Relationship']) headingRow.append(element('th','',text));
+  tableHead.append(headingRow); table.append(tableHead);
+  const tableBody=element('tbody');
+  for (const edge of model.edges) {const row=element('tr'); for (const value of [model.nodes.get(edge.source).label,model.nodes.get(edge.target).label,edge.label||'Directed connection']) row.append(element('td','',value));tableBody.append(row);}
+  table.append(tableBody);alternative.append(table);
+  shell.append(toolbar,caption,viewport,inspector,alternative);
+  source.replaceWith(shell);alternative.append(source); source.dataset.rendered='true';
+  const graph = new dia.Graph({}, {cellNamespace:shapes});
+  const paper = new dia.Paper({el:host,model:graph,width:400,height:300,interactive:false,async:false,cellViewNamespace:shapes,background:{color:'transparent'},defaultConnectionPoint:{name:'boundary'}});
+  paper.svg.setAttribute('aria-hidden','true');
+  let selected=[...model.nodes.keys()][0];
+  let zoom=1,manualZoom=false,paperWidth=400,paperHeight=300,lastWidth=0,origin={x:0,y:0};
+  function applyZoom() {
+    host.style.transform=`scale(${zoom})`;
+    stage.style.width=`${paperWidth*zoom}px`; stage.style.height=`${paperHeight*zoom}px`;
+    readout.textContent=`${Math.round(zoom*100)}%`;
+    shell.dataset.zoom=String(zoom);
+  }
+  function inspect(id, reveal=false) {
+    selected=id; selector.value=id;
+    const node=model.nodes.get(id);
+    description.replaceChildren(element('strong','',node.label),element('span','',node.groupLabel||palette[category(node)][2]));
+    const connections=model.edges.filter(edge=>edge.source===id||edge.target===id);
+    const list=element('ul');
+    for (const edge of connections) list.append(element('li','',`${model.nodes.get(edge.source).label.replaceAll('\n',' · ')} → ${model.nodes.get(edge.target).label.replaceAll('\n',' · ')}${edge.label?` — ${edge.label}`:''}`));
+    description.append(list);
+    for (const item of graph.getElements()) if (model.nodes.has(item.id)) item.attr('body/strokeWidth',item.id===id?3:1.3);
+    if (reveal) {
+      const message=model.edges.findIndex(edge=>edge.source===id||edge.target===id);
+      const cell=graph.getCell(id)||graph.getCell(`message:${message}`);
+      if(cell) {
+        const point=cell.position(),size=cell.size();
+        viewport.scrollTo({left:Math.max(0,(point.x-origin.x)*zoom-(viewport.clientWidth-size.width*zoom)/2),top:Math.max(0,(point.y-origin.y)*zoom-36),behavior:'instant'});
       }
-      if (!changed) break;
     }
-    return result;
   }
-
-  function addCard(graph, node, x, y, width = 184, height = 72) {
-    const theme = nodeTheme(node);
-    const hasHeader = Boolean(node.groupLabel);
-    const element = new joint.shapes.standard.HeaderedRectangle({
-      id: node.id,
-      position: { x, y },
-      size: { width, height },
-      attrs: {
-        root: { magnet: false },
-        body: { fill: theme.fill, stroke: theme.stroke, strokeWidth: node.kind === "decision" ? 2 : 1.5, rx: node.kind === "terminal" ? 18 : 5, ry: node.kind === "terminal" ? 18 : 5 },
-        header: { fill: theme.accent, stroke: theme.stroke, strokeWidth: 1.5, height: hasHeader ? 20 : 6, rx: 5, ry: 5 },
-        headerText: { text: hasHeader ? node.groupLabel : "", fill: "#212529", fontFamily: "'Open Sans', sans-serif", fontSize: 8.5, fontWeight: 800, letterSpacing: .15 },
-        bodyText: { text: node.label, fill: palette.ink, fontFamily: "'Open Sans', sans-serif", fontSize: 11.5, fontWeight: 700, lineHeight: 14.5, textWrap: { width: -22, height: -13, ellipsis: true } }
-      }
-    });
-    graph.addCell(element);
-    return element;
-  }
-
-  function renderSequence(model, graph) {
-    const nodes = [...model.nodes.values()];
-    const cardWidth = 176;
-    const gap = 218;
-    const height = Math.max(240, model.edges.length * 54 + 130);
-    nodes.forEach((node, index) => addCard(graph, node, 28 + index * gap, 24, cardWidth, 68));
-    nodes.forEach((node, index) => graph.addCell(new joint.shapes.standard.Link({
-      source: { x: 116 + index * gap, y: 92 }, target: { x: 116 + index * gap, y: height },
-      attrs: { line: { stroke: palette.line, strokeWidth: 1, strokeDasharray: "5 5", targetMarker: null } }
-    })));
-    model.edges.forEach((edge, index) => {
-      const sourceIndex = nodes.findIndex((node) => node.id === edge.source);
-      const targetIndex = nodes.findIndex((node) => node.id === edge.target);
-      const y = 128 + index * 54;
-      const link = new joint.shapes.standard.Link({
-        source: { x: 116 + sourceIndex * gap, y }, target: { x: 116 + targetIndex * gap, y },
-        vertices: sourceIndex === targetIndex ? [{ x: 158 + sourceIndex * gap, y: y - 18 }, { x: 158 + sourceIndex * gap, y: y + 18 }] : [],
-        attrs: { line: { stroke: palette.blue, strokeWidth: 2, strokeDasharray: edge.dashed ? "7 5" : "", targetMarker: { type: "path", d: "M 9 -5 0 0 9 5 z", fill: palette.blue } } }
-      });
-      link.appendLabel({ attrs: { text: { text: edge.label, fill: palette.ink, fontFamily: "'Open Sans', sans-serif", fontSize: 11, fontWeight: 650 }, rect: { fill: "var(--joint-canvas-deep)", stroke: palette.line, strokeWidth: 1, rx: 3, ry: 3 } }, position: { distance: 0.5, offset: -13 } });
-      graph.addCell(link);
-    });
-  }
-
-  function renderGraph(model, graph) {
-    const rank = ranks(model);
-    const buckets = new Map();
-    [...model.nodes.values()].forEach((node) => {
-      const key = rank.get(node.id) || 0;
-      if (!buckets.has(key)) buckets.set(key, []);
-      buckets.get(key).push(node);
-    });
-    const declaredHorizontal = /LR|RL/.test(model.direction);
-    const reverse = /RL|BT/.test(model.direction);
-    const maxRank = Math.max(...buckets.keys(), 0);
-    // Long horizontal chains lose all legibility when fitted to a docs column.
-    const horizontal = declaredHorizontal && maxRank <= 4;
-    const cardWidth = horizontal ? 158 : 176;
-    const cardHeight = 70;
-    const rankGap = horizontal ? 66 : 52;
-    const siblingGap = horizontal ? 30 : 24;
-    const maxPerRow = horizontal ? Number.POSITIVE_INFINITY : 3;
-    const widestRank = Math.max(...[...buckets.values()].map((nodes) => Math.min(nodes.length, maxPerRow)), 1);
-    const breadth = widestRank * (horizontal ? cardHeight : cardWidth) + (widestRank - 1) * siblingGap;
-    const bands = new Map();
-    if (!horizontal) {
-      buckets.forEach((nodes, level) => {
-        const axis = reverse ? maxRank - level : level;
-        const rows = Math.ceil(nodes.length / maxPerRow);
-        bands.set(axis, rows * cardHeight + (rows - 1) * siblingGap);
-      });
-    }
-    const bandStart = (axis) => {
-      let position = 28;
-      for (let level = 0; level < axis; level += 1) position += (bands.get(level) || cardHeight) + rankGap;
-      return position;
-    };
-    buckets.forEach((nodes, level) => nodes.forEach((node, index) => {
-      const axis = reverse ? maxRank - level : level;
-      const row = horizontal ? 0 : Math.floor(index / maxPerRow);
-      const column = horizontal ? index : index % maxPerRow;
-      const rowCount = horizontal ? nodes.length : Math.min(maxPerRow, nodes.length - row * maxPerRow);
-      const occupied = rowCount * (horizontal ? cardHeight : cardWidth) + (rowCount - 1) * siblingGap;
-      const offset = (breadth - occupied) / 2;
-      const x = horizontal ? 28 + axis * (cardWidth + rankGap) : 28 + offset + column * (cardWidth + siblingGap);
-      const y = horizontal ? 28 + offset + index * (cardHeight + siblingGap) : bandStart(axis) + row * (cardHeight + siblingGap);
-      addCard(graph, node, x, y, cardWidth, cardHeight);
-    }));
-    model.edges.forEach((edge) => {
-      const link = new joint.shapes.standard.Link({
-        source: { id: edge.source }, target: { id: edge.target },
-        router: { name: "manhattan", args: { padding: 14, step: 8 } },
-        connector: { name: "rounded", args: { radius: 7 } },
-        attrs: { line: { stroke: palette.line, strokeWidth: 1.7, targetMarker: { type: "path", d: "M 8 -4 0 0 8 4 z", fill: palette.line, stroke: "none" } } }
-      });
-      if (edge.label) link.appendLabel({ attrs: { text: { text: edge.label, fill: palette.ink, fontFamily: "'Open Sans', sans-serif", fontSize: 10.5, fontWeight: 650 }, rect: { fill: "var(--joint-canvas-deep)", stroke: palette.line, rx: 3, ry: 3 } }, position: { distance: 0.5, offset: -11 } });
-      graph.addCell(link);
-      link.toBack();
-    });
-  }
-
-  function renderDiagram(sourceElement, index) {
-    if (sourceElement.dataset.rendered || !window.joint) return;
-    sourceElement.dataset.rendered = "true";
-    const source = sourceElement.textContent;
-    const model = parse(source);
-    const shell = document.createElement("figure");
-    shell.className = "joint-diagram";
-    shell.setAttribute("aria-label", `Architecture diagram ${index + 1}`);
-    shell.innerHTML = `<div class="joint-diagram__toolbar"><span>Interactive system map</span><div><button type="button" data-action="out" aria-label="Zoom out">−</button><button type="button" data-action="fit" aria-label="Fit diagram">Fit</button><button type="button" data-action="in" aria-label="Zoom in">+</button></div></div><div class="joint-diagram__viewport"><div class="joint-diagram__paper"></div></div><figcaption class="joint-diagram__legend"><span style="color:var(--joint-blue)"><i></i>Step</span><span style="color:var(--joint-gold)"><i></i>Decision</span><span style="color:var(--joint-cyan)"><i></i>Evidence</span><span style="color:var(--joint-red)"><i></i>Rejection</span></figcaption>`;
-    sourceElement.replaceWith(shell);
-
-    const graph = new joint.dia.Graph({}, { cellNamespace: joint.shapes });
-    if (model.sequence) renderSequence(model, graph); else renderGraph(model, graph);
-    const viewport = shell.querySelector(".joint-diagram__viewport");
-    const paperHost = shell.querySelector(".joint-diagram__paper");
-    const bbox = graph.getBBox().inflate(38);
-    const paperWidth = Math.max(bbox.width, 320);
-    const paperHeight = Math.max(bbox.height, 200);
-    const paper = new joint.dia.Paper({ el: paperHost, model: graph, width: paperWidth, height: paperHeight, gridSize: 10, async: false, frozen: true, interactive: false, background: { color: "transparent" }, cellViewNamespace: joint.shapes });
-    paper.translate(-bbox.x, -bbox.y);
+  button('−','Zoom out',()=>{manualZoom=true;zoom=Math.max(.02,zoom-.15);applyZoom();});
+  const readout=button('100%','Reset to readable size',()=>{manualZoom=false;zoom=1;applyZoom();inspect(selected,true);});
+  button('+','Zoom in',()=>{manualZoom=true;zoom=Math.min(2.5,zoom+.15);applyZoom();});
+  button('Fit','Fit whole diagram',()=>{manualZoom=true;zoom=Math.min(1,(viewport.clientWidth-24)/paperWidth,(viewport.clientHeight-24)/paperHeight);zoom=Math.max(.02,zoom);applyZoom();viewport.scrollTo(0,0);});
+  const dialog=element('dialog','joint-diagram-dialog md-typeset');
+  dialog.setAttribute('aria-label',`${title} — expanded diagram`);
+  const close=element('button','joint-diagram-dialog__close','Close expanded view');close.type='button';close.addEventListener('click',()=>dialog.close());dialog.append(close);
+  const placeholder=document.createComment('diagram location');
+  let expand;
+  expand=button('Expand','Expand diagram',()=>{shell.before(placeholder);document.body.append(dialog);dialog.append(shell);dialog.showModal();close.focus();});
+  expand.setAttribute('aria-haspopup','dialog');
+  dialog.addEventListener('close',()=>{placeholder.replaceWith(shell);dialog.remove();expand.focus();});
+  selector.addEventListener('change',()=>inspect(selector.value,true));
+  paper.on('element:pointerclick',view=>{if(model.nodes.has(view.model.id))inspect(view.model.id);});
+  let start;
+  viewport.addEventListener('pointerdown',event=>{if(event.pointerType==='mouse'&&event.button===0&&!event.target.closest('.joint-element')){start={x:event.clientX,y:event.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};viewport.setPointerCapture(event.pointerId);}});
+  viewport.addEventListener('pointermove',event=>{if(start){viewport.scrollLeft=start.left-(event.clientX-start.x);viewport.scrollTop=start.top-(event.clientY-start.y);}});
+  viewport.addEventListener('pointerup',()=>{start=null;});
+  viewport.addEventListener('pointercancel',()=>{start=null;});
+  function render() {
+    const width=viewport.clientWidth;
+    if (!width || Math.abs(width-lastWidth)<2) return;
+    lastWidth=width;
+    paper.freeze();
+    graph.clear();
+    if (model.sequence) renderSequence(model,graph,width<700); else renderGraph(model,graph,width<700);
+    const bounds=graph.getBBox().inflate(32);
+    origin={x:bounds.x,y:bounds.y};
+    paperWidth=Math.max(bounds.width,320);paperHeight=Math.max(bounds.height,220);
+    paper.setDimensions(paperWidth,paperHeight);paper.translate(-bounds.x,-bounds.y);
     paper.unfreeze();
-
-    let zoom = 1;
-    const applyZoom = () => {
-      paperHost.style.zoom = zoom;
-    };
-    shell.addEventListener("click", (event) => {
-      const action = event.target.closest("button")?.dataset.action;
-      if (!action) return;
-      if (action === "in") zoom = Math.min(1.6, zoom + 0.15);
-      if (action === "out") zoom = Math.max(0.55, zoom - 0.15);
-      if (action === "fit") zoom = Math.min(1, (viewport.clientWidth - 24) / paperWidth);
-      applyZoom();
-    });
-    const fit = () => {
-      if (!viewport.clientWidth) return;
-      zoom = Math.min(1, Math.max(.35, (viewport.clientWidth - 24) / paperWidth));
-      applyZoom();
-    };
-    requestAnimationFrame(fit);
-    if (window.ResizeObserver) new ResizeObserver(fit).observe(viewport);
+    if (!manualZoom) zoom=1;
+    applyZoom();inspect(selected,true);
+    shell.dataset.ready='true';
   }
-
-  const install = () => document.querySelectorAll("pre.joint-diagram-source:not([data-rendered])").forEach(renderDiagram);
-  if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", install, { once: true });
-  else install();
-  if (typeof document$ !== "undefined") document$.subscribe(install);
-})();
+  const resize=new ResizeObserver(()=>requestAnimationFrame(render));resize.observe(viewport);
+  render();
+  const instance={shell,dispose(){resize.disconnect();paper.remove();graph.clear();dialog.remove();instances.delete(instance);}};
+  instances.add(instance);
+}
+function install() {
+  for (const instance of instances) if(!instance.shell.isConnected) instance.dispose();
+  document.querySelectorAll('pre.joint-diagram-source:not([data-rendered])').forEach((source,index)=>{
+    try {renderDiagram(source,index);} catch(error) {console.error('Diagram rendering failed:',error);source.before(element('p','joint-diagram__error','The interactive diagram is unavailable. The technical source remains below.'));}
+  });
+}
+if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',install,{once:true});else install();
+if(typeof document$!=='undefined') document$.subscribe(install);
