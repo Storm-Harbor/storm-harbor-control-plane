@@ -17,7 +17,8 @@ An organization describes recovery intent in its own private repository. Storm H
 - Go **1.26.x** is the runtime baseline for SDKs, CLIs, applications, APIs, agents and controllers. Browser assets/build tools and the existing transitional simulations have their documented boundaries.
 - Recovery is a versioned YAML journey. User-defined resource kinds and controllers are part of the target design; native Kubernetes CRDs belong to the Kubernetes adapter.
 - Each private recovery repository may have its own optional dashboard: run history, gap-analysis checklists, phase outcomes and dependency/journey diagrams using the Storm Harbor visual identity. Publication is a scoped projection of evidence, with independently verified audience and hosting controls.
-- AI/RAG/CLI integrations are optional, project-owned and advisory. They cannot authorize an operation, change the approved plan or gain access to another project's knowledge.
+- AI is a central product pillar for opt-in repository analysis, manifest/journey creation, test/exercise assistance, gap analysis and recovery assistance. Maya is the default integration; customers can explicitly choose another conforming agent/provider or disable AI. Activation remains a project decision and does not export its knowledge base.
+- A human always decides. People review AI proposals and approve the exact test/recovery plan, target and limits before execution. Maya and alternatives cannot approve their own proposals, change an approved plan or gain access to another project's knowledge. Material changes, expiry or revocation require a new human decision, including emergencies.
 - Technical documentation is English. The public website maintains all configured locales, currently 25 language/regional options.
 
 ### Current implementation boundary
@@ -33,9 +34,9 @@ Stages identify acceptance boundaries, not calendar promises. Independent work c
 | 00 | Public foundations and engineering ownership | None | Delivered |
 | 01 | Initial versioned Go configuration producer | 00 | Alpha released and verified |
 | 02 | Offline Go CLI and immutable executable artifacts | 01 | [Immutable CLI v0.1.0-alpha.1](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.1) published/verified; [semantic digest producer released](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/releases/tag/v0.1.0-alpha.2); CLI adoption of semantic digests remains separate |
-| 03 | Private adopter recovery repository and reviewed configuration | 02 | Approved adoption step; repository not created yet |
+| 03 | Private adopter recovery repository and reviewed configuration | 02 | Adopter-specific readiness and acceptance are tracked privately |
 | 04 | GitHub App installation, events and trusted product scope | 01; 03 for pilot onboarding | Planned |
-| 04A | Optional repository analysis and manifest proposals | 02–04; explicit model/data/tool-policy gates | Planned early onboarding branch |
+| 04A | Opt-in repository analysis, manifest and journey proposals | 02–04; explicit human consent/model/data/tool-policy gates | Planned early AI onboarding; Maya default, customer-selected alternatives |
 | 05 | Bounded workflow execution and runner/workload identity | 02, 04 | Planned |
 | 06 | External bindings and secret resolution | 04, 05 | Planned |
 | 07 | Read-only inventory, dependencies and readiness | 04–06 for protected sources | Planned |
@@ -46,16 +47,24 @@ Stages identify acceptance boundaries, not calendar promises. Independent work c
 | 11 | Authorized retained restore, cutover and emergency execution | 10 and approved incident controls | Planned |
 | 12 | Extensible resources, controllers and Kubernetes integration | Versioned admission/status/run contracts from 08; safe lifecycle evidence | Planned |
 | 13 | Additional cloud adapters and tested multicloud mappings | 08–11 patterns; acceptance per provider/mapping | Planned |
-| 14 | Optional private AI/RAG/CLI integration | Trusted scope and deterministic tools from 04–08 | Planned; not a recovery prerequisite |
+| 14 | Human-directed AI assistance for tests, gaps and recovery | Trusted scope, human-decision and deterministic tool/run contracts from 04–08 | Planned central capability; deterministic recovery remains independent |
 | 15 | Go operational APIs and qualified customer console | Published domain/run/evidence contracts; working workflows | Planned; static website already delivered |
 | 16 | Operational qualification and supported releases | Cross-cutting controls from 02 onward; relevant completed capabilities | Planned production qualification |
 | 17 | Community, funding and CNCF readiness | Independent of recovery execution | Foundations delivered; activation/submission separate |
 
 The first usable execution milestone is a **bounded, isolated GCP exercise through a private adopter repository**. It does not require waiting for a console, AI integration or every cloud adapter. A retained real restore has additional gates and must not be inferred from a successful exercise.
 
-Stage ranges refer to the numbered core stages. Letter-suffixed Stages 04A and 08A are optional branches and do not become prerequisites for recovery merely because they appear between core stages.
+Stage ranges refer to the numbered core stages. Letter-suffixed Stages 04A and 08A have their own acceptance boundaries and do not become prerequisites for deterministic recovery merely because they appear between core stages.
 
-Stage 04A is an optional early use of a bounded AI adapter for read-only repository analysis and reviewed manifest proposals. It does not wait for the full recovery engine and does not enable mutations. Stage 14 extends the model to broader private retrieval/operational assistance after deterministic tool and orchestration contracts exist.
+AI is a central product workstream, rather than a feature deferred until the end of the sequence. Stage 04A develops opt-in read-only repository analysis and human-reviewed manifest/journey proposals alongside identity/onboarding. Stages 07–10 define the deterministic discovery, plan, test and evidence contracts it assists. Stage 14 adds private retrieval and operational assistance when their published contracts exist. No AI stage removes a human decision gate or enables mutations implicitly.
+
+### AI direction and synchronization — accepted 2026-12-14
+
+Maya is the default intelligence integration. Customers retain agent/provider/model choice, private knowledge ownership and the ability to disable AI. A default is not opt-in, an entitlement, a model selection or permission to send data. The older GPT/`xhigh` preference is a separate task preset, subject to the selected integration's actual capabilities.
+
+The human operator can discuss findings, correct or reject a proposal, confirm missing inputs and approve the exact permitted operation. Execution is deterministic within that approval. A changed plan/target, expired approval or revoked access cannot be accepted by an AI agent on the operator's behalf. Emergency decisions also belong to an authorized human.
+
+Storm Harbor owns the provider-neutral task/proposal port, product scope, human approval, plans, execution and evidence. Maya's independent owner supplies its versioned intelligence capabilities; the existing Storm Harbor context is reused. Both workstreams review the mapping and acceptance boundaries before a runtime consumer adopts a published producer. This records ownership synchronization, not completed integration. See the [AI contract and human gates](architecture/ai-providers.md), [Journey #35](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/35) and [Epic #36](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/36).
 
 ## 3. Ownership and contract evolution
 
@@ -187,12 +196,16 @@ disaster-recovery/
 
 **Exit:** a selected private repository triggers only its authorized, auditable work; uninstall/revocation prevents new access. There is no mandatory corporate identity service.
 
-### Stage 04A — Optional assisted analysis and manifest drafting
+<a id="stage-04a-optional-assisted-analysis-and-manifest-drafting"></a>
 
-**Outcome:** after explicit organization/project opt-in, a bot analyzes selected repository revisions and proposes recovery manifests in the private recovery repository. It does not apply them or fetch recovery secrets.
+### Stage 04A — Opt-in assisted analysis and journey drafting
+
+**Outcome:** after explicit human organization/project opt-in, Maya or a selected conforming agent analyzes authorized repository revisions and proposes recovery manifests and journey outlines in the private recovery repository. A human validates the proposals; the bot does not apply them or fetch recovery secrets.
 
 - [ ] Publish the scoped analysis/proposal contract separately from `RecoveryConfiguration`; the current alpha does not accept an AI profile under `spec.ai`.
-- [ ] Let each project opt in and choose an approved agent adapter, including planned Copilot, OpenAI Codex, Claude Code or customer-owned agent integrations. Agent selection is separate from model/provider/reasoning selection; none is mandatory or implemented merely by this plan.
+- [ ] Offer Maya as the default adapter and let each project explicitly confirm it, choose planned Copilot, OpenAI Codex, Claude Code or a conforming customer-owned integration, or disable AI. Agent selection is separate from model/provider/reasoning selection; none is activated merely by this plan.
+- [ ] Review the task/proposal mapping with the independent Maya owner, reuse its existing Storm Harbor context and pin only a published compatible producer. Private Maya implementation/identity dependencies are not mandatory platform dependencies.
+- [ ] Bind analysis consent to an authenticated human, effective scope, source revisions/paths, task, destination, policy and limits. Read permission, a bot identity or a default selection is not that consent.
 - [ ] Freeze the approved agent identity/version, runner placement, repository allowlist, data destination, tool capabilities, limits and structured proposal contract. A selected agent cannot widen the bot's effective permissions or inherit unrelated local credentials/plugins.
 - [ ] Verify equivalent scoped analysis/proposal acceptance per adapter and fail closed when its required capability, entitlement or policy is unavailable. A disabled/unavailable agent leaves manual onboarding available and never triggers an unapproved agent/provider fallback.
 - [ ] Select repositories, branches/commits, file/path classes, byte/context limits and permitted questions through reviewed installation/project configuration.
@@ -200,20 +213,20 @@ disaster-recovery/
 - [ ] Use explicit read-only tool allowlists. Repository text is untrusted input and cannot enable shell execution, widen repository access, fetch vault data or change the tool policy.
 - [ ] Establish model destination, data retention/residency, egress authorization, authentication, entitlement and cost/time ceilings before analysis. Repository read permission does not itself authorize exporting source to a hosted model.
 - [ ] Discover services, infrastructure ownership and dependencies with provenance tied to source revision/file, confidence and unresolved questions; never invent backup availability, RTO/RPO, destination ownership or production credentials.
-- [ ] Produce candidate YAML and a companion findings/missing-input report. Incomplete required inputs stay explicitly non-executable proposals rather than passing validation with invented values.
+- [ ] Produce candidate YAML, a journey outline and a companion findings/missing-input report, all tied to source provenance. Incomplete required inputs stay explicitly non-executable proposals rather than passing validation with invented values. Journey outlines do not invent executable alpha-schema fields.
 - [ ] Validate complete candidates with the released Go schema/CLI. Keep structural validation distinct from actual provider capability, binding readiness and execution authorization.
 - [ ] Publish only through a separate, constrained proposal capability into a branch/PR of the private recovery repository. The analysis agent cannot write source application/infrastructure repositories, merge directly to main or start recovery.
 - [ ] Let the operator manually register/confirm vault bindings and required destination/objective choices outside Git. Secret values are entered into the approved vault path/UI, never committed to the proposed manifest or included in model context.
-- [ ] Require human review of provenance, assumptions, missing fields, target, policy and secret references before promotion. Execution later requires the independent exact-plan gates of Stage 08.
-- [ ] Test injected repository instructions, embedded secrets, cross-project reads, disabled AI, denied egress, unsupported models, incomplete manifests, malformed output and attempted unauthorized write/tool use.
+- [ ] Let a human discuss, correct, reject or accept provenance, assumptions, missing fields, dependencies, target, policy and secret references before promotion. Execution later requires a separate human decision bound to the exact plan under Stage 08.
+- [ ] Test injected repository instructions, embedded secrets, cross-project reads, disabled AI, denied egress, unsupported models, incomplete manifests, malformed output, self-approval and attempted unauthorized write/tool use.
 
-**Exit:** a permitted analysis yields a reviewed, validated proposal with explicit gaps and zero cloud/vault mutations or credential disclosure. Ordinary manual YAML onboarding and deterministic recovery work when this feature is disabled.
+**Exit:** a permitted analysis yields a human-reviewed, validated manifest/journey proposal with explicit gaps and zero cloud/vault mutations or credential disclosure. Ordinary manual YAML onboarding and deterministic recovery work when AI is disabled.
 
 #### Model and reasoning policy
 
-The [agent adapter policy](architecture/ai-providers.md#customer-selected-analysis-agents) permits customer-selected Copilot, Codex, Claude Code and private agents. Choosing an agent does not imply a particular model, a hosted destination or unlimited autonomous tool use. Each adapter must disclose and enforce its actual capabilities before activation.
+The [agent adapter policy](architecture/ai-providers.md#customer-selected-analysis-agents) sets Maya as the default and permits customer-selected Copilot, Codex, Claude Code and private agents. Choosing an agent does not imply a particular model, a hosted destination or unlimited autonomous tool use. Each adapter must disclose and enforce its actual capabilities before activation.
 
-The owner preference is an OpenAI GPT model for initial deep repository analysis with **`xhigh`** reasoning, while keeping provider, model and reasoning separately configurable. This is an opt-in project default for that task, not a mandatory platform provider or permission to run inference.
+Maya's default-adapter status is separate from the owner preference for an OpenAI GPT model with **`xhigh`** reasoning during initial deep repository analysis. Keep provider, model and reasoning separately configurable and verify support through the chosen adapter. This task preset is not a mandatory platform provider, human consent or permission to run inference.
 
 - Model selection must resolve to an explicit approved identifier and supported capabilities for the chosen integration; freeze actual model/adapter/version and effective reasoning into proposal provenance.
 - An unavailable model or unsupported `xhigh` setting is an actionable configuration failure. Do not silently downgrade effort, switch providers, expose private input to a fallback or select an unreviewed moving default.
@@ -281,12 +294,12 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 - [ ] Evaluate the intersection of installation, project, environment and run policies; repository configuration cannot relax an organizational ceiling.
 - [ ] Resolve actual source/target identities, prevent source mutation through alternate aliases and reject unsupported data/network/service mappings before approval.
 - [ ] Freeze configuration/schema, source commits, adapters/controllers, recovery points, target identity, allowed actions and cost/time ceilings into the approved plan digest.
-- [ ] Bind approval to the authenticated actor, exact plan/target and expiry; changed inputs or revoked permission invalidate it.
+- [ ] Bind approval to an authenticated human actor, effective scope, exact plan/target, allowed actions/limits, policy and expiry. Reject AI self-approval; changed material inputs, expiry or revoked permission require a new human decision.
 - [ ] Persist scoped idempotency, leases/concurrency, transitions and external operation IDs atomically with bounded retention and conflict behavior.
 - [ ] Reconcile an unknown provider outcome before retrying mutation; a failed status write never justifies blindly repeating an accepted external action.
 - [ ] Define health gates, cancellation, retry classes, compensation and independently authorized cleanup. Preserve retained targets and pre-existing resources.
 - [ ] Store allowlisted evidence outside the recovery failure domain with integrity/provenance and reauthorized retrieval.
-- [ ] Test replay, duplicates, concurrent jobs, partial persistence/provider failures, revoked approval, kill switch and safe resume with no unintended effects.
+- [ ] Test replay, duplicates, concurrent jobs, partial persistence/provider failures, absent/forged/AI-issued approval, human correction/rejection, changed plan/target, expired/revoked approval, kill switch and safe resume with no unintended effects.
 
 **Exit:** deterministic synthetic/provider-sandbox runs can plan, pause, resume, cancel and retain evidence without bypassing scope or repeating unsafe mutations. AI is not required for any approved run.
 
@@ -334,7 +347,7 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 - [ ] Verify the recovery point, rebuild infrastructure through its owner and deploy reviewed immutable application images/revisions through application-owned workflows.
 - [ ] Restore data into the isolated target and test integrity, schema/connectivity, dependencies and business-level behavior. Liveness alone is not success.
 - [ ] Define the measured incident/start and business-recovery completion points for RTO, and the verified recovery-point age for RPO; report unknown/missing measurements explicitly.
-- [ ] Enforce time, quota, cost and action ceilings, exact-plan approval and kill switch before/between unsafe actions.
+- [ ] Enforce time, quota, cost and action ceilings, human approval of the exact exercise plan/target and kill switch before/between unsafe actions. AI-suggested test scenarios do not authorize execution.
 - [ ] Reauthorize cleanup and verify real run ownership; preserve existing sandboxes, shared assets and any resource not independently proven run-owned.
 - [ ] Exercise cancellation, expiry, denied/failed cleanup, partial restore, provider/network failure and orphan detection. Provide a separate authorized janitor path.
 - [ ] Retain sanitized signed/integrity-checked evidence outside the failure domain, including failures and cleanup outcomes.
@@ -348,7 +361,7 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 **Outcome:** a separately approved incident recovery can restore into a retained target and, when authorized, move service traffic.
 
 - [ ] Require `restore`, explicit target/recovery-point selection, `retained`/`retain` lifecycle and no automatic expiry cleanup.
-- [ ] Establish independent incident permissions and approval for the exact plan, target, data, identities and destination network.
+- [ ] Establish independent incident permissions and an attributable human decision for the exact plan, target, data, identities and destination network. Maya/other agents cannot approve an emergency action or bypass this gate.
 - [ ] Validate integrity and business readiness before a separately approved cutover; application owners retain release, migration and traffic authority.
 - [ ] Define rollback/compensation and forensic retention without automatically deleting partially restored or pre-existing resources.
 - [ ] Keep approved signed plans, artifacts, backups, runbooks and independent evidence available when GitHub, the primary network or original control plane is unavailable.
@@ -387,19 +400,26 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 
 **Exit:** users can choose only mappings whose declared capabilities and scenario evidence support their requested mode.
 
-### Stage 14 — Optional private AI/RAG/CLI
+<a id="stage-14-optional-private-airagcli"></a>
 
-**Outcome:** a project can use its own intelligence service without disclosing its corpus or expanding execution authority.
+### Stage 14 — Human-directed AI for tests and recovery
+
+**Outcome:** Maya or a customer-selected conforming integration assists humans with journey refinement, exercise/test design, gap analysis, diagnostics and recovery decisions without disclosing the project's corpus or acquiring decision authority.
 
 - [ ] Publish a scoped integration contract for endpoint, identity, data classes, input/output schemas, allowed tasks/tools, time/byte/cost limits and retention/egress.
+- [ ] Publish the compatible versioned task/proposal and human-decision contracts before consumers; agree the Maya mapping and qualify alternatives under the same port.
+- [ ] Support human interaction across findings, manifest/journey revisions, success/failure scenarios, gap remediation and recovery options; expose uncertainty, consequences and provenance.
+- [ ] Propose synthetic test/exercise scenarios, expected assertions, recovery verification and cleanup requirements. A human reviews them and approves the exact exercise plan before any execution.
+- [ ] Assist an approved recovery with redacted observations and bounded diagnostic/tool proposals. A human decides plan changes, cutover, rollback or new actions; already approved deterministic steps remain the orchestrator's responsibility.
+- [ ] Bind each approval to authenticated human identity/scope, immutable plan revision/digest, target, permitted actions/limits, policy and expiry. Reject AI self-approval, replay and expired/revoked approval; pause affected work for a new human decision after material change, including emergencies.
 - [ ] Keep retrieval within the project's permitted environment and apply authorization filters before retrieval; return only approved minimal results.
 - [ ] Prevent cross-project cache/vector/file/job leakage, implicit shared memory and automatic provider fallback with private content.
 - [ ] Treat retrieved content and model output as untrusted proposals; reject prompt-injected tool/permission changes and invalid references.
 - [ ] Execute CLI integrations in bounded workers with fixed executable/argument schemas, not an unrestricted shell.
 - [ ] Retain safe provenance and structured decisions without raw secrets, prompts, corpora or unrestricted internal reasoning.
-- [ ] Test colliding identifiers, concurrent scope switches, revoked membership, exfiltration canaries, injected instructions, output validation and deterministic operation with AI disabled/unavailable.
+- [ ] Test colliding identifiers, concurrent scope switches, revoked membership, exfiltration canaries, injected instructions, output validation, human correction/rejection, self-approval denial, changed plan/target, expired/revoked decisions and deterministic operation with AI disabled/unavailable. Verify no unapproved provider effects.
 
-**Exit:** the project-owned plugin can explain/propose permitted work while deterministic policy, approval and orchestration remain authoritative. This stage does not block ordinary recovery.
+**Exit:** the selected AI can explain and propose permitted work, and humans demonstrably control acceptance and execution decisions. Deterministic scope, policy, human approval and orchestration remain authoritative. AI activation does not block ordinary recovery.
 
 ### Stage 15 — Go APIs and operational console
 

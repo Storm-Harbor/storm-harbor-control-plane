@@ -33,12 +33,12 @@ The control plane and evidence store must survive the selected failure domains. 
 The versioned YAML contract drives both CLI and guided UI. The UI edits and explains that contract instead of maintaining a second workflow definition.
 
 1. Declare organization/project scope and authorized sources.
-2. Connect provider, identity and optional AI adapters using secret references.
+2. Connect provider and identity adapters using secret references. For AI assistance, explicitly opt in to Maya (the default) or a customer-selected conforming adapter and approve its scope/data policy.
 3. Discover inventory and confirm ownership and dependencies.
 4. Define recovery objectives, targets, policies and permitted resource kinds.
 5. Validate schemas and capabilities; resolve all sources and plugins to immutable revisions.
 6. Build a dependency-ordered plan and exercise it in an isolated target.
-7. Approve the exact plan digest, target, action scope and expiration.
+7. Obtain an authenticated human decision approving the exact plan digest, target, action scope and expiration. Changed material inputs, expiry or revocation require a new human decision.
 8. Reconcile recovery phases with bounded retries, health gates and cancellation.
 9. Verify service behavior and measured RTO/RPO, retain evidence, then continue discovery.
 
@@ -50,15 +50,17 @@ The current `dr.config.example.yaml` and schema remain the legacy GCP simulation
 
 Go **1.26.x** is the official language/release line for new applications, APIs, the control plane, controllers/operators, agents, CLI tools and SDKs. Go repositories must validate formatting, vet, build, OpenAPI where applicable, and meaningful tests with race/coverage collected in one equivalent execution.
 
-Existing Node.js simulation scripts and the Next.js authentication/BFF scaffold are transitional implementations. Their replacement needs behavior and contract parity before retirement. Static website HTML/CSS/JavaScript and frontend build tools do not introduce a Node.js production runtime. Technical documentation remains in English; the public product website supports ten locales.
+Existing Node.js simulation scripts and the Next.js authentication/BFF scaffold are transitional implementations. Their replacement needs behavior and contract parity before retirement. Static website HTML/CSS/JavaScript and frontend build tools do not introduce a Node.js production runtime. Technical documentation remains in English; the public product website supports 25 locales.
 
-## Optional project-owned AI
+## Human-directed AI as a product pillar
 
-Each project can register its own AI, RAG API or bounded CLI integration behind a versioned contract. The project controls endpoint, identity, permitted tools, data classes, retention and egress. Its knowledge base can stay inside its own environment, returning only authorized minimal results.
+AI is a central product capability for opt-in repository analysis, recovery manifest/journey proposals, test/exercise design, gap analysis and recovery assistance. Maya is the default integration; each customer can explicitly select another conforming AI, RAG API or bounded CLI, or disable AI. The project controls endpoint, identity, permitted tools, data classes, retention and egress. Its knowledge base can stay inside its own environment, returning only authorized minimal results. Selecting a default neither enables analysis nor authorizes data export.
 
 No complete knowledge-base replication, cross-tenant retrieval, unrestricted shell, background provider fallback or unapproved external prompt export is allowed. Outputs remain untrusted proposals until schema/reference validation and the applicable review pass. Evidence keeps redacted decisions and provenance, not raw retrieved documents by default.
 
-`hub-ai`/Maya is an optional future integration under development. Neither Maya nor `api-auth` is a prerequisite for another organization to deploy or use Storm Harbor. Deterministic recovery and an already approved frozen plan must operate when AI is disabled or unavailable.
+Human interaction and validation always remain part of the assisted journey. A human accepts, corrects or rejects proposals and approves the exact exercise/recovery plan, target and limits. AI cannot approve itself, change an approved plan or decide an emergency action. Deterministic steps execute only within a valid human approval; material changes, expiry or revocation require renewed review.
+
+Maya's integration remains under development. Storm Harbor owns the provider-neutral AI port, product scope, approval, orchestration and evidence; Maya's independent owner supplies its versioned capability and reuses the existing Storm Harbor context. Neither its private implementation nor an internal identity service is a prerequisite for other adopters. Deterministic recovery and an already approved frozen plan must operate when AI is disabled or unavailable. See the [AI tasks, human-decision gates and ownership](ai-providers.md).
 
 ## Custom resources and controllers
 

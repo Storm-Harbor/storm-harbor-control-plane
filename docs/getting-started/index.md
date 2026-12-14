@@ -11,9 +11,10 @@ Use the [complete plan and checklists](../SPECS-CONTROL-PLANE.md) to follow ever
 | Public website and English documentation | Published |
 | Credential-free GCP-shaped simulations | Available in this repository; see [simulation pipelines](../operations/pipelines.md) |
 | Provider-neutral Go configuration validation | Immutable [v0.1.0-alpha.1](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/releases/tag/v0.1.0-alpha.1), verified through the public Go proxy/checksum database; offline library only |
-| Offline Go CLI | [Source candidate and exact usage](offline-cli.md); no published binary release yet |
+| Offline Go CLI | Immutable [v0.1.0-alpha.1](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.1); see [verification and exact usage](offline-cli.md). Validation only, no recovery execution |
 | GitHub App installation, published executor binaries, vault resolution, project provisioning and real recovery | Planned; no installation link or production recovery command is available yet |
 | Continuous controller, custom resource registry, Kubernetes CRDs and private AI adapters | Planned |
+| Human-directed AI assistance: Maya default or a customer-selected integration | Accepted central product direction; opt-in analysis, manifest/journey proposals, test and recovery assistance are planned, with mandatory human decisions |
 | Per-repository recovery dashboard, historical reports, gap checklist and diagrams | Accepted design; [adoption/publication guide](recovery-dashboard.md), not implemented |
 
 The [Journey #3](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/3) and [Epic #4](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/4) own this foundation. GitHub issues and linked PRs carry current delivery status; this guide describes the capability boundary. Configuration validation is not proof that recovery works.
@@ -28,7 +29,9 @@ The [Journey #3](https://github.com/Storm-Harbor/storm-harbor-control-plane/issu
 6. **Adopt execution when delivered.** Install the future App for selected repositories, pin the executor release/digest, validate and approve an immutable plan, then run an isolated exercise and inspect evidence. These execution steps are the accepted design, not available automation today.
 7. **Publish an optional private dashboard.** Choose approved hosting and audience controls, then generate run history, gaps and diagrams from safe evidence projections. Repository visibility and website visibility require separate verification; see the [dashboard guide](recovery-dashboard.md).
 
-No mandatory AI, Kubernetes cluster or Storm Harbor hosted service is required by the design. The customer chooses cloud adapters, identity, evidence storage and optional private AI/RAG/CLI.
+AI is a central product workstream. When its integration is delivered, explicitly opt in to Maya or select another conforming adapter, and approve repositories, data destination and limits. The human operator reviews proposals and approves the exact exercise/recovery plan; AI never decides or approves for them. Disabling AI preserves manual onboarding and deterministic recovery. See [AI tasks and human-decision gates](../architecture/ai-providers.md).
+
+No mandatory Kubernetes cluster or Storm Harbor hosted service is required by the design. The customer chooses cloud adapters, identity, evidence storage and the permitted AI/RAG/CLI integration.
 
 ## Suggested repository layout
 
