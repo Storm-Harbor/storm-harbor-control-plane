@@ -37,6 +37,9 @@ test('inspect dependencies, zoom, fit and expanded view preserve meaning and key
   await select.selectOption('D');
   await expect(figure.locator('.joint-diagram__selection')).toContainText('Cloud SQL');
   await expect(figure.locator('.joint-diagram__selection')).toContainText('Recovery points');
+  await select.selectOption('S');
+  await figure.locator('[model-id="D"]').click();
+  await expect(figure.locator('.joint-diagram__selection')).toContainText('Cloud SQL');
   await figure.getByRole('button',{name:'Zoom in',exact:true}).click();
   await expect.poll(async()=>Number(await figure.getAttribute('data-zoom'))).toBeGreaterThan(1);
   await figure.getByRole('button',{name:'Fit whole diagram'}).click();

@@ -63,7 +63,7 @@ import {graphlib, layout} from "@dagrejs/dagre";
       }
 
       const sequenceEdge = line.match(/^([\w.-]+)\s*(-{1,2}>>?)\s*([\w.-]+)\s*:\s*(.+)$/);
-      if (sequenceEdge) {
+      if (model.sequence && sequenceEdge) {
         model.edges.push({ source: sequenceEdge[1], target: sequenceEdge[3], label: clean(sequenceEdge[4]), dashed: sequenceEdge[2].startsWith("--") });
         continue;
       }
