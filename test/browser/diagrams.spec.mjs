@@ -81,6 +81,10 @@ test('state transitions, self messages and evidence branches keep their directio
   const sequence=page.locator('.joint-diagram');
   await sequence.getByText('Text alternative and diagram source',{exact:true}).click();
   await expect(sequence.getByRole('row').filter({hasText:'upsert by canonical identity'})).toHaveText(/Inventory.*Inventory.*upsert by canonical identity/);
+  await page.goto('kubernetes/crds-and-operator/');
+  const replies=page.locator('.joint-diagram').nth(2);
+  await replies.getByText('Text alternative and diagram source',{exact:true}).click();
+  await expect(replies.getByRole('row').filter({hasText:'cluster endpoint and verified UID'})).toHaveText(/GCP adapter.*External control plane.*cluster endpoint and verified UID/);
 });
 
 test('instant navigation installs exactly one diagram workspace per source',async({page})=>{
