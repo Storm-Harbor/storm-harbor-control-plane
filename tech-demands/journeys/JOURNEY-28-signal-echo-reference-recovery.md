@@ -25,9 +25,13 @@ authorized source versions, external secret/key access, isolated target and
 lifecycle, approved exact plan, independent evidence and application-owned
 restore checks. Restore a confirmed persisted synthetic canary; measure actual
 RTO/RPO and idempotency. Ephemeral browser drafts remain outside the backup
-contract. Qualify the DigitalOcean-to-Azure mapping, the DynamoDB-to-Cosmos DB
-rebuild, and DNS-only record recovery and rollback as separate steps. Report
-database recovery, projection rebuild and DNS convergence separately in Lens.
+contract. Qualify the DigitalOcean-to-Azure compute mapping, the proposed Neon
+PostgreSQL restore, the DynamoDB-to-Cosmos DB
+rebuild, and DNS-only record recovery and rollback as separate steps. Record one
+exercise for temporary loss of the source and another for rebuilding an isolated
+DigitalOcean target. Report database recovery, projection rebuild and DNS
+convergence separately in Lens. A public case study depends on both exercises
+passing and approval of the evidence for publication.
 
 No real incident data, private knowledge, credentials, raw state or report
 contents enter public examples or Lens evidence. Application-owned identity

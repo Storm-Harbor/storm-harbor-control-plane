@@ -23,8 +23,11 @@ estimate, dependency and acceptance criteria before implementation.
 
 The reference pairs a single-node DigitalOcean Kubernetes source with an Azure
 Container Apps reserve. Signal Echo owns the accounts, identities, billing and
-Terraform state. Qualify external PostgreSQL backup and restore, rebuilding the
+Terraform state. Qualify external PostgreSQL backup, restore to the Neon
+candidate, Azure-to-database connectivity, rebuilding the
 DynamoDB projection in Cosmos DB, HTTPS, and DNS-only CNAME recovery and rollback.
-Track authoritative and recursive DNS separately in the evidence. Storm Harbor's
+Track authoritative and recursive DNS separately in the evidence. Qualify the
+temporary-outage exercise on the Azure reserve and the total-loss exercise on a
+rebuilt DigitalOcean target independently. Storm Harbor's
 first GCP target follows its own qualification. Cloud operations require separate
 authorized deliveries and human approval.
