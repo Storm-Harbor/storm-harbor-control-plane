@@ -32,7 +32,7 @@ jobs:
           cache: true
       - name: Check formatting and static analysis
         run: |
-          test -z "$(gofmt -l cmd/storm/*.go cmd/storm-package/*.go internal/cli/*.go internal/discovery/*.go internal/release/*.go test/acceptance/*.go)"
+          test -z "$(gofmt -l cmd/storm/*.go cmd/storm-package/*.go internal/cli/*.go internal/discovery/*.go internal/discovery/postgres/*.go internal/release/*.go test/acceptance/*.go)"
           go vet ./...
           go mod verify
           go mod tidy -diff
@@ -46,6 +46,9 @@ jobs:
       - name: Native platform and executable acceptance
         if: runner.os != 'Linux'
         run: go test -count=1 ./...
+      - name: Isolated PostgreSQL membership acceptance
+        if: runner.os == 'Linux'
+        run: go test -tags postgres_integration -count=1 -run '^TestPostgresMembershipGatesConsent$' ./internal/discovery/postgres
       - name: Build candidate executable and provenance metadata
         env:
           SOURCE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}

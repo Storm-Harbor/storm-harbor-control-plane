@@ -2,7 +2,7 @@
 
 This is the implementation and adoption plan for Storm Harbor. It connects the product decisions, delivery stages, security boundaries and acceptance checklists so maintainers and adopters can follow the work from configuration validation to verified recovery.
 
-**Evidence baseline: 2026-11-12.** A checked item means the stated outcome has supporting evidence. An unchecked item is required or planned work, not an available capability. GitHub issues, native parent/sub-issue relationships, linked PRs and releases remain authoritative for live status; this document is an acceptance ledger, not a second project board. Update a checkbox only with its owning issue and concrete validation/publication evidence.
+**Initial evidence baseline: 2026-11-12; publication/reference update: 2026-12-13.** A checked item means the stated outcome has supporting evidence. An unchecked item is required or planned work, not an available capability. GitHub issues, native parent/sub-issue relationships, linked PRs and releases remain authoritative for live status; this document is an acceptance ledger, not a second project board. Update a checkbox only with its owning issue and concrete validation/publication evidence.
 
 The current planning delivery is [documentation #9](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/9). The initial foundation is recorded by [Journey #3](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/3), [Epic #4](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/4), [adoption documentation #5](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/5) and [Go producer #1](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/issues/1).
 
@@ -25,7 +25,7 @@ An organization describes recovery intent in its own private repository. Storm H
 
 ### Current implementation boundary
 
-The public website, English documentation, safe simulations, immutable offline validation CLI release and versioned configuration/digest library are delivered. The CLI validates files and does not execute recovery; adoption of the newer semantic-digest producer is separate. The GitHub App, recovery executor, live cloud/vault adapters, durable orchestrator, production recovery API and installable CRDs are future deliveries. A valid YAML document is not proof of authenticated membership, provider permission or recoverability.
+The public website, English documentation, safe simulations, [published synthetic Harbor Lens preview](https://lens.stormharbor.io), immutable offline validation CLI release and versioned configuration/digest library are delivered. The CLI validates files and does not execute recovery; adoption of the newer semantic-digest producer is separate. The GitHub App, recovery executor, live cloud/vault adapters, durable orchestrator, production recovery API and installable CRDs are future deliveries. A valid YAML document is not proof of authenticated membership, provider permission or recoverability. Signal Echo is the owner-selected independent reference workload; its ongoing development does not establish an integrated recovery capability.
 
 ## 2. Stages and dependencies at a glance
 
@@ -50,7 +50,7 @@ Stages identify acceptance boundaries, not calendar promises. Independent work c
 | 12 | Extensible resources, controllers and Kubernetes integration | Versioned admission/status/run contracts from 08; safe lifecycle evidence | Planned |
 | 13 | Additional cloud adapters and tested multicloud mappings | 08–11 patterns; acceptance per provider/mapping | Planned |
 | 14 | Human-directed AI assistance for tests, gaps and recovery | Trusted scope, human-decision and deterministic tool/run contracts from 04–08 | Planned central capability; deterministic recovery remains independent |
-| 15 | Go operational APIs and qualified customer console | Published domain/run/evidence contracts; working workflows | Planned; static website already delivered |
+| 15 | Go operational APIs and qualified customer console | Published domain/run/evidence contracts; working workflows | Live APIs and operations planned. The synthetic [Harbor Lens preview](https://lens.stormharbor.io) is public |
 | 16 | Operational qualification and supported releases | Cross-cutting controls from 02 onward; relevant completed capabilities | Planned production qualification |
 | 17 | Community, funding and CNCF readiness | Independent of recovery execution | Foundations delivered; activation/submission separate |
 
@@ -90,6 +90,54 @@ See the [onboarding guide](getting-started/assisted-onboarding.md). [Delivery #3
 | Customer-owned private repository | Recovery declarations, reviewed policies/runbooks and authorized source references; never shared customer knowledge or secret values |
 
 The owner selected `storm-harbor-control-plane` as the primary repository for core implementation on 2026-11-13. Organize Go commands and internal domain/application/adapter packages there; separate runtime components do not imply separate repositories. Sites and user-facing applications remain separate. The product website stays in `storm-harbor-app` at `stormharbor.io`; a future monitoring-center application will have its own delivery and consume the control-plane APIs. GitHub App/bots are core integrations, distinct from that user-facing application. Existing technical source documentation can accompany implementation; this decision does not silently migrate its current publisher. The already published `storm-lib-recovery-contracts` version remains an immutable compatibility dependency. New core repository extraction requires a concrete separately approved need; it is not the default plan. Native owning issues and producer publication gates still apply.
+
+### Independent reference workload — Signal Echo
+
+On 2026-12-13 the owner selected [Signal Echo](https://github.com/Signal-Echo-Security/hub-signalecho) as an application for Storm Harbor examples and DR tests, explicitly preserving it as a separate project. Its [own specification](https://github.com/Signal-Echo-Security/hub-signalecho/blob/develop/SPECS-FULL-SIGNAL-ECHO.md) already assigns synthetic workload/restore checks to Signal Echo and recovery/evidence integration to Storm Harbor. Track the reference through [Journey #28](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/28), [readiness Epic #29](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/29) and [documentation #30](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/30).
+
+| Owner | Reference responsibility | Authority retained |
+| --- | --- | --- |
+| Signal Echo | Application/API, portable deployment artifacts, synthetic fixtures and application-owned restore checks | Its repositories, roadmap, license/release decisions, languages, infrastructure and incident-data policy |
+| Storm Harbor | Versioned YAML, trusted scope, external bindings, policy, deterministic planning/execution, provider adapters and evidence | Independent Go control plane and published contracts; authorization and recovery approval |
+| Harbor Lens | Display approved inventory, diagrams, phase outcomes, gaps and recovery measurements | Scoped presentation; current demo remains synthetic until qualified live contracts exist |
+| Adopter/workload deployment owner | Actual source/target, private recovery repository, provider rights, backup/key access and approval | Private accounts, secrets, knowledge, deployment bindings and disclosure policy |
+
+Storm Harbor stays application- and cloud-agnostic. Signal Echo currently plans TypeScript/Node/React, PostgreSQL, Terraform and Kubernetes; this does not change Storm Harbor's Go1.26.x runtime baseline. Its application-owned identity and AI integrations remain workload dependencies and never become mandatory Storm Harbor services. This decision introduces no code copying, shared database, source fork or mandatory knowledge service.
+
+**Readiness boundary.** Signal Echo is in development. Its initial public app is a frontend foundation, and the reviewed API and infrastructure baselines are scaffolds. The architecture below describes the agreed reference exercise. Qualify merged workloads, immutable artifacts and the workload's release and license decisions before distributing an executable reference.
+
+#### Cross-cloud reference scenario
+
+- **Ownership.** Signal Echo owns its cloud accounts, billing, workload identities, Terraform code and state. Its backup, key and evidence paths must remain accessible when the source cloud is unavailable. Storm Harbor's first GCP target remains an independent control-plane qualification.
+- **Application and PostgreSQL.** Start with a single-node DigitalOcean Kubernetes source and qualify the reserve application on Azure Container Apps. Pin the same public Signal Echo image digest from Docker Hub on both sides. Store an encrypted, integrity-checked PostgreSQL logical backup outside DigitalOcean. The first restore target is Neon Free on AWS in Frankfurt, subject to eligibility, capacity and source/target engine, extension and schema compatibility. Verify that the Azure reserve can use the restored synthetic database. Treat source node loss as an explicit scenario. [DigitalOcean node pools](https://docs.digitalocean.com/products/kubernetes/how-to/add-node-pools/) · [Neon regions](https://neon.com/docs/introduction/regions)
+- **NoSQL projection.** Use DynamoDB as a rebuildable projection of authoritative application data. Qualify a synthetic replay into Cosmos DB with a reviewed partition key, ID mapping and application queries. Verify duplicate handling, record counts and a known projection checkpoint. Capture rebuild duration and lag alongside the PostgreSQL results. [DynamoDB to Cosmos DB application migration](https://learn.microsoft.com/en-us/azure/cosmos-db/dynamo-to-cosmos)
+- **DNS and rollback.** Use a stable HTTPS hostname for each exercise, with a DNS-only CNAME in Cloudflare and a configured TTL of 300 seconds. Keep a versioned record definition outside Cloudflare and DigitalOcean for recovery of an incorrect or deleted record. Include any required CNAME change, Azure domain binding and certificate issuance in the exercise window. Compare authoritative and independent recursive lookups, including stale or negative caching, and verify HTTPS and the application before accepting the outcome. A global outage of Cloudflare authoritative DNS remains a residual risk. [Cloudflare proxy status](https://developers.cloudflare.com/dns/proxy-status/) · [Azure Container Apps managed certificates](https://learn.microsoft.com/en-us/azure/container-apps/custom-domains-managed-certificates)
+
+Define the reference as two exercises with separate evidence and human approval:
+
+| Exercise | Target and action | Acceptance |
+| --- | --- | --- |
+| Temporary DigitalOcean outage | Use the Azure reserve at `lab.signalecho.io` with a synthetic PostgreSQL restore to the approved database target. | Show HTTPS, retrieval of a persisted synthetic canary, observed RTO/RPO and DNS convergence. Verify the approved rollback path. |
+| Loss of DigitalOcean resources | Rebuild a dedicated DigitalOcean exercise target from reviewed Terraform, the public image digest and PostgreSQL backup. Retrieve state and secrets from systems accessible outside DigitalOcean. | Verify `recovery.signalecho.io`, the persisted canary, RTO/RPO and cleanup. Repair and independently verify the DNS record when the exercise injects a missing or incorrect record. |
+
+Publish a Signal Echo case study on the product website only after the two exercises have verified evidence approved for that audience.
+
+The recoverable canary belongs to explicitly persisted synthetic application data once that API exists. Anonymous quick checks and browser-local private drafts retain their ephemeral design; they are outside database backups and restore claims. Examples, tests and published evidence contain no real incident reports or identifying data. Optional AI analysis is not required for this reference exercise or allowed to authorize it.
+
+#### Incremental reference checklist
+
+- [x] Confirm Signal Echo as a separate reference application and register the native Storm Harbor Journey/Epic/planning owner.
+- [ ] Qualify a versioned workload baseline: buildable app/API images, health versus business checks, PostgreSQL engine/schema/extensions, synthetic fixture ownership, deployment manifests, infrastructure owner and release/license readiness.
+- [ ] Prepare public synthetic examples using the supported published configuration contract. Keep private repository allowlists, cloud IDs, credential/vault paths and deployment bindings with the adopter. Do not invent `spec.signalEcho`, AI or execution fields in the current alpha schema.
+- [ ] Create the approved private recovery repository and credential-free CLI validation workflow under Stage03. Public Signal Echo source visibility does not grant GitHub App access, cloud IAM, AI export permission or a public evidence audience.
+- [ ] Publish and qualify the execution prerequisites in Stages04–08: trusted installation/scope, bounded workflows, external identity/secret resolution, read-only inventory, compatible recovery-point metadata, immutable exact-plan digest, approvals and independent evidence. CLI semantic-digest adoption remains its own producer-consumer change.
+- [ ] Prove an encrypted portable backup and key-access path outside the source failure domain. Check integrity and source/target PostgreSQL compatibility before declaring restorability. Planning/source/state/evidence must have an approved emergency path when a hosted control service is unavailable.
+- [ ] Qualify the isolated GCP target in Stage 09 independently of the Signal Echo scenario. Qualify each Signal Echo exercise target's account, region, network, budget boundary, expiry and run-owned cleanup. A retained restore has a separate lifecycle and approval.
+- [ ] Execute Stage10 with a previously confirmed synthetic canary. Restore app/data; verify the public URL and application outcome, repeated-submission idempotency, failure/timeout/cancellation/retry, observed RTO/RPO and cleanup. An HTTP200 alone does not establish business/data recovery; unmeasured RTO/RPO stay unknown.
+- [ ] Qualify the DigitalOcean-to-Azure workload, PostgreSQL restore to the proposed Neon target, the DynamoDB-to-Cosmos DB projection rebuild, and DNS record recovery and rollback with synthetic faults. Record failures, retries, actual measurements and any unsupported path. Each additional provider mapping needs its own acceptance.
+- [ ] Publish only allowlisted operational evidence and connect qualified live Lens projections after the core contracts exist. Show application checks, PostgreSQL recovery time and data loss, projection rebuild duration and lag, and authoritative versus recursive DNS convergence separately. Mark missing or synthetic measurements explicitly. Keep the public demo, private evidence store and repository dashboard subject to their own audience and retention rules.
+
+Documentation, synthetic fixtures and contract review can proceed while Signal Echo develops. An actual restore waits for its workload/data/backup baseline and Storm Harbor's deterministic execution gates. Mobile packaging and the full Signal Echo roadmap are not prerequisites for a bounded web/API/database exercise unless a scenario explicitly needs them.
 
 ### Published alpha contracts versus planned families
 
@@ -168,9 +216,10 @@ First source slice: [Journey #11](https://github.com/Storm-Harbor/storm-harbor-c
 
 **Outcome:** the initial adopter has a private source of recovery intent that consumes Storm Harbor without exposing projects or forking its engine.
 
-- [ ] After Stage 02, create the approved private repository in the customer's organization, using a generic structure such as `<customer-org>/disaster-recovery`.
+- [ ] After Stage 02, create the approved private recovery configuration repository as `<customer-org>/harbor-disaster-recovery`. Projects in one repository retain their own scopes and journeys. Where projects need different readers, document a separate restricted repository under the same adoption policy.
 - [ ] Confirm repository owners, effective product scope, branch protection/review rules and the selected source-repository allowlist.
 - [ ] Add synthetic starting configurations and customer-owned runbooks/policies. Real adopter names, project IDs and bindings remain private; public templates stay synthetic.
+- [ ] For the Signal Echo reference pilot, keep its application/infrastructure repositories independently owned and pin only the explicitly authorized workload versions and synthetic fixture contract. The reference does not select or create an adopter's private recovery repository automatically.
 - [ ] Add a credential-free validation workflow pinned to the published CLI/artifact identity and the approved configuration schema.
 - [ ] Reference existing infrastructure and application repositories without copying their private source or operational evidence into the public project.
 - [ ] Define logical source/provider/placement/secret aliases and customer-controlled external bindings; exclude secrets, state files, backups and private knowledge from Git.
@@ -535,6 +584,10 @@ Before enabling an operation, its owning issue must prove the applicable items b
 
 ### Immediate sequence
 
-The initial configuration producer and offline CLI are released. Stage 03 private adopter configuration is next in the core adoption sequence. In parallel, Stage 04A/07 contracts begin assisted onboarding from Git and explicitly authorized read-only infrastructure discovery. Trusted App/identity/consent, runner/workload identity and data admission precede live collection and Maya proposals; the first Go producer alone grants none of those capabilities. Later approved GCP targets/exercises, retained restore, extensions, additional clouds and console consumers retain their own gates.
+1. The [product website](https://stormharbor.io) links to the public [synthetic Lens preview](https://lens.stormharbor.io). Track infrastructure ownership reconciliation in the owning delivery.
+2. Use the released offline CLI for Stage 03 private adopter configuration. Adopt the separately released semantic-digest producer before exact-plan consumers depend on it.
+3. Advance Stages 04A and 07 in parallel through opt-in assisted onboarding and read-only discovery contracts. Trusted App identity, authorization, consent, runner identity and data admission gate live collection and Maya proposals. Deterministic planning and human approval gate execution.
+4. Qualify the first isolated GCP exercise for the control plane. In parallel, prepare the independent Signal Echo DigitalOcean-to-Azure reference scenario under Journey #28 and Epic #29. Run each exercise after its target, execution and evidence gates pass.
+5. Retained restore, extensions, additional clouds, and live Lens operations retain their individual acceptance gates.
 
 The public plan deliberately uses generic adopter placeholders. The owner-approved private repository name, internal workspace/project bindings and customer-specific adoption decisions are maintained in private notes and later in the customer's private repository.
