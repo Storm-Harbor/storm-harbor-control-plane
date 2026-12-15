@@ -57,6 +57,14 @@ func TestExecutable(t *testing.T) {
 	missing[2] = filepath.Join(dir, canary+"-missing")
 	oversized := append([]string{}, valid...)
 	oversized[2] = large
+	digest := append([]string{}, valid...)
+	digest[0] = "digest"
+	digestWrongScope := append([]string{}, digest...)
+	digestWrongScope[6] = "project-other"
+	digestInvalid := append([]string{}, digest...)
+	digestInvalid[2] = bad
+	digestOversized := append([]string{}, digest...)
+	digestOversized[2] = large
 	cases := []struct {
 		name   string
 		args   []string
@@ -67,6 +75,8 @@ func TestExecutable(t *testing.T) {
 		{"exercise", valid, 0, "valid"}, {"restore", restore, 0, "valid"},
 		{"wrong-scope", wrong, 2, "invalid"}, {"malformed", invalid, 2, "invalid"},
 		{"oversized", oversized, 2, "invalid"}, {"missing", missing, 3, "error"},
+		{"digest", digest, 0, "valid"}, {"digest-wrong-scope", digestWrongScope, 2, "invalid"},
+		{"digest-malformed", digestInvalid, 2, "invalid"}, {"digest-oversized", digestOversized, 2, "invalid"},
 		{"unsupported", []string{"run", canary, "--output=json"}, 64, "error"},
 		{"duplicate", append(valid, "--project", canary), 64, "error"},
 	}
@@ -114,6 +124,14 @@ func TestExecutable(t *testing.T) {
 						t.Fatalf("release build metadata %s does not match expected value", key)
 					}
 				}
+			}
+			if tc.name == "digest" {
+				digest, ok := report["configurationDigest"].(map[string]any)
+				if !ok || report["command"] != "digest" || report["inputSHA256"] != nil || digest["digest"] != "b31a7b574821e3f430256febb3cc0a01b5e3ab103f0f755c0319d9aee1bf75e1" {
+					t.Fatal("digest command did not return the expected producer vector")
+				}
+			} else if report["configurationDigest"] != nil {
+				t.Fatal("unexpected semantic digest outside a successful digest command")
 			}
 		})
 	}

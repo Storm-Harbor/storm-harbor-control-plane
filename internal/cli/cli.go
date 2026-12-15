@@ -20,7 +20,7 @@ import (
 )
 
 const ReportVersion = "cli.stormharbor.io/v1alpha1"
-const SDKVersion = "v0.1.0-alpha.1"
+const SDKVersion = "v0.1.0-alpha.2"
 
 const (
 	ExitOK        = 0
@@ -60,14 +60,15 @@ type Build struct {
 
 // Report never includes supplied configuration, flag values or filesystem paths.
 type Report struct {
-	APIVersion      string   `json:"apiVersion"`
-	Command         string   `json:"command"`
-	Status          string   `json:"status"`
-	Boundary        string   `json:"boundary,omitempty"`
-	ContractVersion string   `json:"configurationApiVersion,omitempty"`
-	InputSHA256     string   `json:"inputSHA256,omitempty"`
-	Build           *Build   `json:"build,omitempty"`
-	Error           *Failure `json:"error,omitempty"`
+	APIVersion          string                        `json:"apiVersion"`
+	Command             string                        `json:"command"`
+	Status              string                        `json:"status"`
+	Boundary            string                        `json:"boundary,omitempty"`
+	ContractVersion     string                        `json:"configurationApiVersion,omitempty"`
+	InputSHA256         string                        `json:"inputSHA256,omitempty"`
+	ConfigurationDigest *recovery.ConfigurationDigest `json:"configurationDigest,omitempty"`
+	Build               *Build                        `json:"build,omitempty"`
+	Error               *Failure                      `json:"error,omitempty"`
 }
 
 type arguments struct{ file, organization, project, output string }
@@ -137,10 +138,11 @@ func outputFormat(args []string) string {
 
 func parse(command string, args []string) (arguments, error) {
 	result := arguments{output: outputFormat(args)}
+	needsDocument := command == "validate" || command == "digest"
 	seen := map[string]bool{}
 	for i := 0; i < len(args); i++ {
 		key, value, hasValue := strings.Cut(args[i], "=")
-		if key != "--output" && (command != "validate" || (key != "--file" && key != "--organization" && key != "--project")) {
+		if key != "--output" && (!needsDocument || (key != "--file" && key != "--organization" && key != "--project")) {
 			return result, fault("INVALID_ARGUMENTS", "usage")
 		}
 		if seen[key] {
@@ -171,39 +173,53 @@ func parse(command string, args []string) (arguments, error) {
 			result.output = value
 		}
 	}
-	if command == "validate" && (result.file == "" || result.organization == "" || result.project == "") {
+	if needsDocument && (result.file == "" || result.organization == "" || result.project == "") {
 		return result, fault("INVALID_ARGUMENTS", "usage")
 	}
 	return result, nil
 }
 
-func validate(ctx context.Context, args arguments, load func(context.Context, string) ([]byte, error)) outcome {
+func inspectConfiguration(ctx context.Context, command string, args arguments, load func(context.Context, string) ([]byte, error)) outcome {
 	scope := recovery.Scope{OrganizationID: args.organization, ProjectID: args.project}
 	if err := scope.Validate(); err != nil {
-		return failure("validate", err)
+		return failure(command, err)
 	}
 	data, err := load(ctx, args.file)
 	if err != nil {
-		return failure("validate", err)
+		return failure(command, err)
 	}
 	if err = ctx.Err(); err != nil {
-		return failure("validate", err)
+		return failure(command, err)
 	}
-	if _, err = recovery.DecodeYAML(data, scope); err != nil {
-		return failure("validate", err)
+	configuration, err := recovery.DecodeYAML(data, scope)
+	if err != nil {
+		return failure(command, err)
 	}
-	digest := sha256.Sum256(data)
-	return outcome{Report{APIVersion: ReportVersion, Command: "validate", Status: "valid", Boundary: "offline-local-expectation", ContractVersion: recovery.APIVersion, InputSHA256: hex.EncodeToString(digest[:])}, ExitOK}
+	report := Report{APIVersion: ReportVersion, Command: command, Status: "valid", Boundary: "offline-local-expectation"}
+	if command == "digest" {
+		digest, err := recovery.DigestConfiguration(configuration, scope)
+		if err != nil {
+			return failure(command, err)
+		}
+		report.ConfigurationDigest = &digest
+	} else {
+		digest := sha256.Sum256(data)
+		report.ContractVersion = recovery.APIVersion
+		report.InputSHA256 = hex.EncodeToString(digest[:])
+	}
+	return outcome{report, ExitOK}
 }
 
 const help = `Storm Harbor offline CLI
 
 storm version [--output text|json]
 storm validate --file <regular-file> --organization <expected-id> --project <expected-id> [--output text|json]
+storm digest --file <regular-file> --organization <expected-id> --project <expected-id> [--output text|json]
 storm help
 
 Validation compares a document to an explicit local scope expectation.
 It does not authenticate, authorize, resolve secrets, plan or execute recovery.
+The digest command calculates a versioned digest of the declared configuration.
 Only bounded regular files are accepted; stdin and symlinks are unsupported.
 `
 
@@ -224,9 +240,10 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, options O
 		}
 		return ExitOK
 	}
-	if args[0] == "validate" || args[0] == "version" {
+	switch args[0] {
+	case "validate", "digest", "version":
 		command = args[0]
-	} else {
+	default:
 		return emit(stdout, stderr, mode, failure(command, fault("INVALID_ARGUMENTS", "usage")), 0)
 	}
 	opts, err := parse(command, args[1:])
@@ -254,7 +271,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, options O
 	bounded, cancel := context.WithTimeout(ctx, options.Timeout)
 	defer cancel()
 	completed := make(chan outcome, 1)
-	go func() { completed <- validate(bounded, opts, options.Load) }()
+	go func() { completed <- inspectConfiguration(bounded, command, opts, options.Load) }()
 	var result outcome
 	select {
 	case <-bounded.Done():
@@ -281,6 +298,9 @@ func emit(stdout, stderr io.Writer, mode string, result outcome, override int) i
 			_, err = fmt.Fprintf(target, "%s: %s\n", result.report.Error.Code, message(result.report.Error.Code))
 		case result.report.Build != nil:
 			_, err = fmt.Fprintf(target, "storm %s\nRevision: %s\nGo: %s\nRecovery contracts: %s\n", result.report.Build.Version, result.report.Build.Revision, result.report.Build.GoVersion, result.report.Build.SDKVersion)
+		case result.report.ConfigurationDigest != nil:
+			digest := result.report.ConfigurationDigest
+			_, err = fmt.Fprintf(target, "Configuration digest (%s) %s\nNormalization %s\nConfiguration %s %s\n", digest.Algorithm, digest.Digest, digest.NormalizationVersion, digest.ConfigurationAPIVersion, digest.Kind)
 		default:
 			_, err = fmt.Fprintf(target, "Valid against the local scope expectation.\nInput SHA-256 (raw bytes): %s\nNo authentication, authorization or recovery was performed.\n", result.report.InputSHA256)
 		}

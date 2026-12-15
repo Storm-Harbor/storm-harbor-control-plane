@@ -57,7 +57,7 @@ func TestValidConfigurations(t *testing.T) {
 				return data, nil
 			}})
 			digest := sha256.Sum256(data)
-			if code != 0 || calls != 1 || err != "" || r.Status != "valid" || r.APIVersion != ReportVersion || r.Boundary != "offline-local-expectation" || r.ContractVersion != recovery.APIVersion || r.InputSHA256 != hex.EncodeToString(digest[:]) {
+			if code != 0 || calls != 1 || err != "" || r.Status != "valid" || r.APIVersion != ReportVersion || r.Boundary != "offline-local-expectation" || r.ContractVersion != recovery.APIVersion || r.InputSHA256 != hex.EncodeToString(digest[:]) || r.ConfigurationDigest != nil {
 				t.Fatalf("unexpected outcome: %d %#v %s", code, r, err)
 			}
 			for _, s := range []string{"org-example", "project-example", "recovery-database", "primary-environment"} {
@@ -73,6 +73,55 @@ func TestValidConfigurations(t *testing.T) {
 		t.Fatal("missing boundary explanation")
 	}
 }
+
+func TestConfigurationDigestMatchesProducerVectors(t *testing.T) {
+	command := args()
+	command[0] = "digest"
+	exercise := fixture(t, "exercise")
+	const exerciseDigest = "b31a7b574821e3f430256febb3cc0a01b5e3ab103f0f755c0319d9aee1bf75e1"
+	const restoreDigest = "74cc2a0fa027cda554eb300516148331b1f1334f16250df53dba0c5038fcf8de"
+	for _, tc := range []struct {
+		name string
+		data []byte
+		want string
+	}{
+		{"exercise", exercise, exerciseDigest},
+		{"equivalent YAML with comment and CRLF", []byte("# synthetic fixture\r\n" + strings.ReplaceAll(string(exercise), "\n", "\r\n")), exerciseDigest},
+		{"restore", fixture(t, "restore"), restoreDigest},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			code, report, stdout, stderr := invoke(t, context.Background(), command, Options{Load: func(context.Context, string) ([]byte, error) {
+				return tc.data, nil
+			}})
+			want := recovery.ConfigurationDigest{
+				NormalizationVersion: recovery.NormalizationVersion, ConfigurationAPIVersion: recovery.APIVersion,
+				Kind: recovery.ConfigurationKind, Algorithm: "sha256", Digest: tc.want,
+			}
+			if code != ExitOK || stderr != "" || report.Command != "digest" || report.Status != "valid" || report.InputSHA256 != "" || report.ConfigurationDigest == nil || *report.ConfigurationDigest != want {
+				t.Fatalf("unexpected digest report: %d %#v %s", code, report, stderr)
+			}
+			for _, value := range []string{"org-example", "project-example", "recovery-database", "primary-environment", "fixture.yaml"} {
+				if strings.Contains(stdout, value) {
+					t.Fatal("digest report leaked a configuration value")
+				}
+			}
+		})
+	}
+	changed := []byte(strings.Replace(string(exercise), "ttlSeconds: 3600", "ttlSeconds: 7200", 1))
+	code, report, _, _ := invoke(t, context.Background(), command, Options{Load: func(context.Context, string) ([]byte, error) {
+		return changed, nil
+	}})
+	if code != ExitOK || report.ConfigurationDigest == nil || report.ConfigurationDigest.Digest == exerciseDigest {
+		t.Fatal("a material TTL change must produce a different digest")
+	}
+	code, _, stdout, stderr := invoke(t, context.Background(), command[:7], Options{Load: func(context.Context, string) ([]byte, error) {
+		return exercise, nil
+	}})
+	if code != ExitOK || stderr != "" || !strings.Contains(stdout, exerciseDigest) || !strings.Contains(stdout, recovery.NormalizationVersion) {
+		t.Fatal("text output must carry the digest and its normalization version")
+	}
+}
+
 func TestValidationFailuresAreSafe(t *testing.T) {
 	base := string(fixture(t, "exercise"))
 	canary := "SENSITIVE_CANARY_DO_NOT_ECHO"

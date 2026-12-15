@@ -2,7 +2,7 @@
 
 **Storm CLI v0.1.0-alpha.1 is published as an immutable prerelease.** The first CLI is tracked by [delivery #14](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/14) and [adoption documentation #13](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/13), under [Journey #11](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/11) and [Epic #12](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/12). Use the [release/verification guide](../operations/releases.md) before executing a downloaded package. Source builds and temporary CI artifacts remain distinct from that release.
 
-The primary repository is `storm-harbor-control-plane`; the executable is `storm`. It consumes immutable `storm-lib-recovery-contracts v0.1.0-alpha.1` without copying its source. Product website and future monitoring application remain separate.
+The primary repository is `storm-harbor-control-plane` and the executable is `storm`. The published CLI alpha consumes recovery contracts `v0.1.0-alpha.1`. Source builds with `storm digest` consume the immutable normalization producer `v0.1.0-alpha.2`.
 
 ## Install the verified alpha
 
@@ -57,13 +57,24 @@ Only a regular input file is accepted. Symbolic links as input files, directorie
 
 Flags support `--flag value` and `--flag=value`. Unknown or duplicate flags, positional extras and unsupported commands fail safely. There is no `plan`, `run`, `resume`, `cancel` or secret-management command in this slice.
 
+## Compare declared configuration intent
+
+Build the CLI from reviewed source to use the `digest` command introduced in [delivery #52](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/52). Installation instructions above refer to the published validation-only `v0.1.0-alpha.1` binary.
+
+```sh
+./storm digest --file examples/exercise.yaml \
+  --organization org-example --project project-example --output json
+```
+
+The command uses the same strict file, expected scope and decoding checks as `validate`. It returns `configurationDigest` with `normalizationVersion`, `configurationApiVersion`, `kind`, `algorithm` and `digest`. Store and compare those fields together. Equivalent declarations produce the same digest even when comments, formatting or mapping-key order change. A change to a declared value such as exercise expiry changes the digest. [Published normalization contract](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/blob/v0.1.0-alpha.2/docs/configuration-normalization-v1alpha1.md)
+
+The digest covers declared configuration and scope. Planned execution will also bind the policy, resolved targets and inputs, workflow or controller versions and recovery point under its own approval contract. Treat digests as correlatable metadata and apply the project's disclosure policy.
+
 ## Structured results
 
-`--output json` selects `cli.stormharbor.io/v1alpha1`. Success goes to stdout; errors go to stderr with a nonzero exit code. The success envelope contains `command`, `status`, `boundary`, `configurationApiVersion` and `inputSHA256`. It omits supplied names, scope IDs, secret aliases, paths and document contents.
+`--output json` selects `cli.stormharbor.io/v1alpha1`. Success goes to stdout, and errors go to stderr with a nonzero exit code. Successful `validate` reports contain `command`, `status`, `boundary`, `configurationApiVersion` and `inputSHA256`. The result omits supplied names, scope IDs, secret aliases, paths and document contents.
 
 `inputSHA256` hashes **exact input bytes**. Formatting or comments change it. It is not canonical semantic normalization, an approved-plan digest, an authentication proof or permission to disclose the input.
-
-The shared [configuration-normalization producer](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/releases/tag/v0.1.0-alpha.2) is now published separately. Its [versioned contract](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/blob/v0.1.0-alpha.2/docs/configuration-normalization-v1alpha1.md) gives equivalent strictly decoded YAML the same digest, while binding declared intent/scope and preserving caller data. The result carries normalization/schema/kind/algorithm metadata and does not resolve secret values or return the canonical document. It remains correlatable metadata, not anonymization or approval. **The current CLI still consumes v0.1.0-alpha.1 and exposes only the raw fingerprint**; adoption of the new module/API requires a separate reviewed consumer change. Future approved-plan identity must also bind its independently versioned policy, workflow/controller and resolved-input contracts.
 
 Errors expose only a stable code, module, category, localization key and allowlisted safe arguments. Recovery-contract violations retain the producer's `contracts.*` keys. CLI boundary errors use `cli.*` keys. Human-readable presentation is English in this first technical CLI; no locale selector is implemented. A `SCOPE_MISMATCH` category describes a local comparison, not an authoritative access-control decision. Parser excerpts, raw OS errors and supplied flag/file values are not echoed.
 
@@ -82,4 +93,4 @@ Errors expose only a stable code, module, category, localization key and allowli
 
 `make check-go` checks formatting, vet, one combined race/statement-coverage run, actual executable scenarios, build and module integrity. The coverage threshold is 97% of native statements; independent branch/line measurements are not claimed. CI runs native executable acceptance on Linux, macOS and Windows, and qualifies only the actual OS/architecture observed in those jobs. Artifacts include build metadata and the source revision; immutable release checksums, signed provenance and installation are separate publication gates.
 
-The published alpha passed native executable acceptance, signing, immutable release verification and public-asset checks. Its Linux package also passed independent downloaded-package execution with network disabled. The approved private customer recovery repository and credential-free validation workflow can now be prepared as the next adoption stage; they are not created by this release. Semantic-digest CLI adoption, the GitHub App, opt-in agent adapters, external bindings, orchestration, dashboards and live exercises remain separate deliveries in the [master plan](../SPECS-CONTROL-PLANE.md).
+The published alpha passed native executable acceptance, signing, immutable release verification and public-asset checks. Its Linux package also passed independent downloaded-package execution with network disabled. Release of a binary containing `storm digest` follows the same qualification process. The GitHub App, opt-in agent adapters, external bindings, orchestration, dashboards and live exercises follow their delivery stages in the [master plan](../SPECS-CONTROL-PLANE.md).
