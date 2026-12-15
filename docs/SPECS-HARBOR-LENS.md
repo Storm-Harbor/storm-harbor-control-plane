@@ -114,7 +114,10 @@ Revised estimate after frontend, identity and hosting refinements: specification
 - [ ] Maintain all 25 website locales, complete UI/error catalogs, RTL direction, keyboard navigation, mobile menu, bounded safe labels and accessible graph alternatives; validate every locale through access, views, simulation and responsive navigation.
 - [ ] Exercise the actual built artifact: negative paths, isolation, run history, cancellation/reset, i18n and responsive behavior.
 - [ ] Measure statements, branches, functions and lines independently; target 100% each and record gaps honestly.
-- [ ] Prepare the source PR and publish the public synthetic demo preview at `lens.stormharbor.io` through Cloud Run, following the owner's final hosting decision on 2026-11-13. Use a pinned non-root static Nginx container, immutable image digest and independently qualified Terraform/WIF/edge producers; Node stays build-only. Keep `stormharbor.io` in its existing repository. Manual merge, infrastructure applies, release/deployment checks and a live URL check precede publication claims. GitHub Pages is not the Lens application host. Live integrations remain separate deliveries.
+- [x] Publish and actually verify the synthetic demo at [lens.stormharbor.io](https://lens.stormharbor.io) through Cloud Run, using the accepted immutable non-root image. The owner authorized a bounded hosting contingency during HCP suspension; existing origin controls, min0/max2/startup boost and other hosts remain preserved. The website stays in its own repository; Node stays build-only. This is synthetic presentation publication, not real recovery.
+- [ ] Complete the separately owned ordinary infrastructure source/state reconciliation after HCP restoration and the full application revision/traffic/rollback workflow. Preserve manual review/merge/apply gates; the publication contingency is not a permanent governance exception.
+
+**Publication evidence — 2026-12-13:** [Lens delivery #1](https://github.com/Storm-Harbor/harbor-lens/issues/1) records canonical DNS/TLS/HTTP acceptance,13 native WAF rules, two negative-origin cases and22 HTTP cases. Browser required/executed/passed46/46/46 comprises45 unchanged UI journeys, including all25 locales, plus the separately exercised403 public-edge policy scenario. Container404 qualification remains separate; no required scenario is claimed from a skip. The temporary tunnel was retired and canonical HTTPS remained available. Coverage dimensions and actual burst-rate-limit testing are not established by those browser counts; open requirements retain their own evidence.
 
 ### L2 — Authoritative contracts and identity
 
@@ -148,7 +151,7 @@ Revised estimate after frontend, identity and hosting refinements: specification
 
 ### L6 — Public reference and production qualification
 
-- [ ] Define synthetic public workloads and private deployment bindings; begin with GCP Kubernetes/Cloud SQL.
+- [ ] Qualify the independently owned Signal Echo application as the first reference workload, with synthetic fixtures and private deployment bindings. Follow the [core reference-workload checklist](SPECS-CONTROL-PLANE.md#independent-reference-workload-signal-echo); preserve Signal Echo's cloud/runtime decisions and separately qualify the initial GCP Kubernetes/PostgreSQL/Cloud SQL exercise capabilities.
 - [ ] Add a second cloud and tested source/target compatibility before claiming multicloud recovery coverage.
 - [ ] Cover Kubernetes, databases, IaC, backup, secrets, networking, regions and recovery targets through explicit scenarios.
 - [ ] Recover Lens with independent artifacts, identity, backups/evidence and a qualified CLI while Lens is unavailable.
