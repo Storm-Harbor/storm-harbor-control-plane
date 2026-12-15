@@ -21,9 +21,10 @@ execution stages. Reference planning can proceed independently while Signal
 Echo develops. Each new executable child needs explicit scope, focused-hour
 estimate, dependency and acceptance criteria before implementation.
 
-Signal Echo's initial cloud remains its own decision; DigitalOcean is under
-evaluation. Qualify Storm Harbor's first GCP target independently. Keep both
-products separate and preserve the Go core baseline, optional AI, project
-privacy and manually approved source/provider changes. No repository creation,
-code reuse, cloud mutation, license selection or credential access is granted
-by this planning record.
+The reference pairs a single-node DigitalOcean Kubernetes source with an Azure
+Container Apps reserve. Signal Echo owns the accounts, identities, billing and
+Terraform state. Qualify external PostgreSQL backup and restore, rebuilding the
+DynamoDB projection in Cosmos DB, HTTPS, and DNS-only CNAME recovery and rollback.
+Track authoritative and recursive DNS separately in the evidence. Storm Harbor's
+first GCP target follows its own qualification. Cloud operations require separate
+authorized deliveries and human approval.
