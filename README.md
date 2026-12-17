@@ -109,7 +109,7 @@ node scripts/simulate-recovery.mjs
 
 ## Offline Go CLI alpha
 
-The core implementation lives in this repository. Build `cmd/storm` with Go 1.26.11; it consumes immutable `storm-lib-recovery-contracts v0.1.0-alpha.1`:
+Build the core executable `cmd/storm` with Go 1.26.11. The source uses immutable `storm-lib-recovery-contracts v0.1.0-alpha.2` for offline validation and configuration digests.
 
 ```sh
 go build -trimpath -o storm ./cmd/storm

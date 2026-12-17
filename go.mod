@@ -6,7 +6,7 @@ toolchain go1.26.11
 
 require (
 	github.com/DATA-DOG/go-sqlmock v1.5.2
-	github.com/Storm-Harbor/storm-lib-recovery-contracts v0.1.0-alpha.1
+	github.com/Storm-Harbor/storm-lib-recovery-contracts v0.1.0-alpha.2
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/moby/moby/api v1.55.0
 	github.com/testcontainers/testcontainers-go v0.44.0
