@@ -11,7 +11,7 @@ This extends [Stage 04A and Stage 07](../SPECS-CONTROL-PLANE.md) under [Journey 
 3. **Run an isolated temporary collector.** A pinned Go job uses a dedicated read-only identity in an allowed runner or customer environment. It parses selected files as data and queries only admitted provider metadata. It does not execute repository scripts, initialize Terraform providers, apply state, read secret values, download backups or change resources.
 4. **Inspect evidence and gaps.** Correlate desired Git state, authoritative managed-state references where permitted, observed resources and backup metadata. Keep source revision, observation time, completeness and provenance. Distinguish declared, observed, inferred and unknown; a failed/denied/partial query never proves a resource absent or healthy.
 5. **Discuss a proposal with Maya.** Admit only eligible technical inputs before any Maya model, retrieval, memory or logs. Maya explains dependencies, drafts a journey and asks about missing recovery objectives, target, region, lifetime, budget and policy. Do not invent these decisions or assume a backup can be restored.
-6. **Review and version the result.** A human corrects, rejects or accepts the diagram, proposed manifests, steps, success/failure scenarios and unresolved questions. A separate constrained capability opens a PR in the private DR repository. Source-application repositories remain read-only. Merge and execution remain human decisions with separate scopes.
+6. **Review and version the result.** A human corrects, rejects or accepts the diagram, proposed manifests, steps, success/failure scenarios and unresolved questions. The App renders supported proposals from approved Storm Harbor templates and opens a PR in the private DR repository using a separate proposal identity. Source application repositories remain read-only. Merge and execution remain human decisions with separate scopes.
 
 The outcome is a reviewable starting journey, not a promise of complete automatic discovery. A Git-only onboarding remains useful and labels unobserved infrastructure unknown. Without eligible AI input, local deterministic collection and human/manual authoring remain available; there is no unapproved provider fallback.
 
@@ -40,7 +40,7 @@ The collector operates inside the customer's controlled boundary. It can encount
 
 **Maya must not accept sensitive data**, including in local models, prompts, attachments, tool results, KB/RAG, memory, logs or derivatives. Human consent cannot waive this admission rule. Classify and validate eligibility before any Maya admission; never send prohibited content to Maya/model tools for sanitization. Unknown eligibility denies admission. Tokenized/pseudonymous aliases alone do not establish anonymization; topology and relationships can remain identifying.
 
-Only reviewed non-sensitive technical/synthetic inputs or validated anonymized extracts can cross the boundary. Keep required authentication/scope metadata on the protected control plane and out of AI context. The source-to-alias map and real cloud/vault bindings stay local/private; the local deterministic layer fills approved references after human review. A structurally valid contract or an `eligible` label is not proof of non-sensitivity. A future adapter must enforce both platform policy and any stricter provider policy.
+Admit reviewed synthetic inputs and generic, non-sensitive technical facts. An extract from discovery is eligible only after review confirms it is generic and carries no company source, data or identifying details. Keep required authentication/scope metadata on the protected control plane and out of AI context. The company-controlled renderer uses approved private references after human review. Data admission requires a separate eligibility decision for structurally valid input. A future adapter must enforce both platform policy and any stricter provider policy.
 
 The authoritative collection evidence stays in customer-controlled storage under an explicit retention/deletion policy. Keep secrets, raw Terraform state, kubeconfigs, private knowledge, backups and raw provider payloads out of Git and model input. Public examples and tests use synthetic data only.
 
@@ -59,6 +59,25 @@ For example, selected Git plus permitted GCP metadata might identify an applicat
 AI output is a proposal. A human always decides whether to accept it. Approving discovery, merging the proposal and approving the exact exercise/recovery plan are separate decisions. Execution later binds the authenticated human, immutable plan/target/actions/limits, policy and expiry; material changes or revoked/expired approval require renewed review, including emergencies. Maya cannot approve itself or alter the frozen plan.
 
 The current offline CLI accepts `RecoveryConfiguration` only. It has no import/discover/journey-generation command, and `spec.ai`, `spec.agent` and `spec.journey` are not new accepted fields. Journey outlines and analysis profiles remain separate planned contracts until their producers and consumers are qualified.
+
+## Generated exercise files and reusable workflows
+
+**Planned repository layout.** The private `harbor-disaster-recovery` repository stores reviewed configuration for each project and journey. This synthetic example shows where the App places files when an exercise needs Terraform and a dedicated caller.
+
+```text
+harbor-disaster-recovery/
+  .github/workflows/exercise-example-service.yml
+  projects/example-service/journeys/isolated-restore/
+    journey.yaml
+    terraform/main.tf
+    terraform/variables.tf
+```
+
+- The **control plane** owns the versioned reusable workflows and Go execution code for authorized discovery, planning, approval verification, exercise execution, evidence and cleanup. Application repositories supply deployable artifacts, interfaces and business acceptance criteria. One criterion could check that a synthetic record written before backup can be retrieved after restore.
+- The **App** turns a structured proposal and reviewed inputs into YAML and, for supported Terraform exercises, HCL under the journey directory. It renders and validates approved templates with bounded inputs and refers to authorized infrastructure modules at immutable revisions. If a separate caller is needed, the App generates it under `.github/workflows/` and pins the shared workflow to a full commit SHA. A journey with an approved existing target can refer to it directly. [GitHub workflow reuse](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows)
+- The **adopter** reviews the PR and confirms the target, bindings and test criteria. The execution workflow plans against an isolated target and dedicated Terraform state. A human approves the exact plan, target and execution limits before apply. State, sensitive plan contents, credentials and raw evidence stay in the adopter's protected systems. Keep logical references in Git and resolve private values in the authorized execution environment.
+
+The pilot supports offline validation of the released configuration schema. Authenticated discovery, template rendering, generated callers and end-to-end exercises require their own qualification. The [AI architecture](../architecture/ai-providers.md#learning-from-exercises) defines how a separately approved generic lesson can inform later proposals.
 
 ## Incremental delivery and acceptance
 
