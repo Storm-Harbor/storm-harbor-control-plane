@@ -281,6 +281,7 @@ disaster-recovery/
 - [ ] Establish model destination, data retention/residency, egress authorization, authentication, entitlement and cost/time ceilings before analysis. Repository read permission does not itself authorize exporting source to a hosted model.
 - [ ] Discover services, infrastructure ownership and dependencies with provenance tied to source revision/file, confidence and unresolved questions; never invent backup availability, RTO/RPO, destination ownership or production credentials.
 - [ ] Produce candidate YAML, a journey outline and a companion findings/missing-input report, all tied to source provenance. Incomplete required inputs stay explicitly non-executable proposals rather than passing validation with invented values. Journey outlines do not invent executable alpha-schema fields.
+- [ ] Render complete approved proposal inputs through versioned Storm Harbor templates in a separate deterministic App capability. Generate journey YAML, HCL for supported exercise provisioning and an optional thin caller, with project-specific references resolved in the adopter's boundary. Validate rendered output and prove denial for unsupported templates, unapproved module references or generated capability widening. [Adopter repository layout](getting-started/assisted-onboarding.md#generated-exercise-files-and-reusable-workflows)
 - [ ] Validate complete candidates with the released Go schema/CLI. Keep structural validation distinct from actual provider capability, binding readiness and execution authorization.
 - [ ] Publish only through a separate, constrained proposal capability into a branch/PR of the private recovery repository. The analysis agent cannot write source application/infrastructure repositories, merge directly to main or start recovery.
 - [ ] Let the operator manually register/confirm vault bindings and required destination/objective choices outside Git. Secret values are entered into the approved vault path/UI, never committed to the proposed manifest or included in model context.
@@ -312,6 +313,7 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 
 **Outcome:** a reviewed event or schedule starts a bounded, pinned Go executor in the permitted execution environment.
 
+- [ ] Publish the control plane's reusable workflows for discovery, planning, approval verification, execution, evidence and cleanup. Qualify typed caller inputs, full-SHA workflow pinning, caller identity and permissions. Keep DR test execution in Storm Harbor. Application teams provide deployable artifacts, interfaces and business acceptance criteria.
 - [ ] Map reviewed commits, manual requests, allowed events and schedules to the exact configuration revision and execution mode.
 - [ ] Pin workflow actions/executors by immutable revision/digest; validate artifact provenance and minimum job permissions.
 - [ ] Support declared GitHub-hosted and customer self-hosted execution targets, with real acceptance for each supported platform/capability.
@@ -402,6 +404,7 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 - [ ] Verify the actual credential consumer/quota project and required long-running-operation read/list/cancel/delete capabilities where applicable to each service.
 - [ ] Establish narrow bootstrap trust before target creation without workload self-elevation; freeze provider/version inputs.
 - [ ] Where Terraform/HCP owns resources, use its reviewed VCS/plan/apply path and a dedicated recovery root/workspace/state binding. Do not redirect production state or imperatively modify those same managed resources.
+- [ ] Qualify generated HCL against the supported, pinned modules and the isolated exercise workspace. Approve the exact Terraform plan, target and execution limits before apply. Keep Terraform state, sensitive plan contents and credentials in the adopter's protected systems.
 - [ ] For a different infrastructure executor, declare one explicit owner per resource. Terraform/HCP is an integration choice, not a mandatory product dependency.
 - [ ] Compare actual target identity with protected sources, verify compatibility, enforce hard action/cost ceilings and record durable run ownership.
 - [ ] Poll/reconcile creation safely, handle partial failure and verify readiness before restore. Do not treat budget alerts as a spending limit.
@@ -485,6 +488,7 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 - [ ] Assist an approved recovery with redacted observations and bounded diagnostic/tool proposals. A human decides plan changes, cutover, rollback or new actions; already approved deterministic steps remain the orchestrator's responsibility.
 - [ ] Bind each approval to authenticated human identity/scope, immutable plan revision/digest, target, permitted actions/limits, policy and expiry. Reject AI self-approval, replay and expired/revoked approval; pause affected work for a new human decision after material change, including emergencies.
 - [ ] Keep retrieval within the project's permitted environment and apply authorization filters before retrieval; return only approved minimal results.
+- [ ] Qualify a versioned catalog of generic lessons with explicit opt-in contribution, human extraction and reidentification review at admission, authorized retrieval, correction and withdrawal. Test that revoked versions stop appearing in retrieval and that identifiable company data, code and raw evidence stay in the adopter's boundary. [Learning from exercises](architecture/ai-providers.md#learning-from-exercises)
 - [ ] Prevent cross-project cache/vector/file/job leakage, implicit shared memory and automatic provider fallback with private content.
 - [ ] Treat retrieved content and model output as untrusted proposals; reject prompt-injected tool/permission changes and invalid references.
 - [ ] Execute CLI integrations in bounded workers with fixed executable/argument schemas, not an unrestricted shell.
