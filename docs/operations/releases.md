@@ -1,8 +1,8 @@
 # CLI alpha releases
 
-The first installable alpha is published as immutable [v0.1.0-alpha.1](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.1), source `8ccd823b207612c6d0f311a53fac46548aa320ff`. Native Linux amd64, macOS arm64 and Windows amd64 executable acceptance, signed build provenance, package checksums and immutable release/asset verification passed. All seven public assets were freshly downloaded and matched the qualified bytes; the Linux package also passed nine independent executable scenarios plus help without network or mounted credentials. These are offline validation binaries, not a recovery executor.
+The current immutable [Storm CLI v0.1.0-alpha.2](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.2) comes from `aeb25a76203c680dd818991399e67abf5fe43206`. It supports offline validation and semantic configuration digests. The [release workflow](https://github.com/Storm-Harbor/storm-harbor-control-plane/actions/runs/50030513215) prepared the three native packages. [Qualification #62](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/62) records the verified downloads and offline checks.
 
-The manual `Prepare CLI alpha` workflow remains owned by [CLI delivery #14](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/14). The owner manually merged its source promotion before [run48349338023](https://github.com/Storm-Harbor/storm-harbor-control-plane/actions/runs/48349338023) prepared the verified draft; a controlled macOS retry resolved a hosted-runner acquisition failure. Maintainer verification/sealing published the release on 2026-12-10. This runbook also defines future releases: use a new unused version, qualify its exact source/platforms and never move or overwrite an immutable tag/asset.
+The [first alpha](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.1) remains available for validation only. Each new release requires an unused tag and a verified source revision.
 
 ## Publication contract
 
@@ -12,7 +12,7 @@ The manual `Prepare CLI alpha` workflow remains owned by [CLI delivery #14](http
 | Source | The exact commit passed successful `Go CLI` and `Documentation` push workflows on master |
 | Identity | Signing uses GitHub workload identity; ordinary build/PR jobs keep read-only permissions and cannot sign or publish |
 | Native platforms | Linux amd64, macOS arm64 and Windows amd64 must match the actual Go host; no unsupported cross-build is published |
-| Executable | The versioned binary passes all nine executable scenarios, including expected version and exact source revision |
+| Executable | Each native binary must pass the versioned acceptance suite, including version and exact source revision |
 | Package | Go build tool creates deterministic tar.gz/zip packages, bounded allowlisted contents, legal notices and a digest manifest; no existing package is overwritten |
 | Provenance | Both binary and archive receive signed attestations; publisher verifies repository, signer workflow, master ref, source commit and hosted runner identity |
 | Draft | Verify every expected archive/bundle, generate checksums and attach all seven assets to an unpublished draft |
@@ -32,7 +32,7 @@ Use a maintained GitHub CLI 2.x version at least 2.93 for all verification. This
 
    ```sh
    gh workflow run release-cli.yml --repo Storm-Harbor/storm-harbor-control-plane \
-     --ref master -f version=v0.1.0-alpha.1
+     --ref master -f version="${NEW_VERSION:?Choose an unused alpha tag}"
    ```
 
 4. Inspect the completed workflow, all native binary/attestation checks and the unpublished draft. CI prepares assets; successful CI is not publication. The draft must have exactly seven expected assets, the reviewed source and an unchanged tag.
@@ -48,7 +48,7 @@ Run this only after the reviewed preparation workflow succeeds, with GitHub CLI 
 ```sh
 set -euo pipefail
 REPO=Storm-Harbor/storm-harbor-control-plane
-VERSION=v0.1.0-alpha.1
+VERSION="${NEW_VERSION:?Select the reviewed draft tag}"
 SOURCE_REVISION="$(gh api "repos/$REPO/git/ref/heads/master" --jq .object.sha)"
 [[ "$SOURCE_REVISION" =~ ^[a-f0-9]{40}$ ]] || exit 1
 [[ "$VERSION" =~ ^v0\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-alpha\.[1-9][0-9]*$ ]] || exit 1
@@ -90,20 +90,23 @@ If policy access is denied/disabled, source/tag differs, assets are missing or s
 
 ## Verify before use
 
-The following is a Linux example for an **already published** version. Select the corresponding archive/bundle from the release for another supported platform. GitHub CLI must support `attestation verify`, `release verify` and `release verify-asset`; the pipeline checks this before publication.
+Use Bash with `jq`, GNU sha256sum and GitHub CLI 2.x (2.93 or later) in an empty directory on Linux amd64. Select the corresponding archive/bundle from the release for another supported platform. GitHub CLI must support `attestation verify`, `release verify` and `release verify-asset`; the pipeline checks this before publication.
 
 ```sh
+set -euo pipefail
 REPO=Storm-Harbor/storm-harbor-control-plane
-VERSION=v0.1.0-alpha.1
+VERSION=v0.1.0-alpha.2
 ARCHIVE="storm_${VERSION}_linux_amd64.tar.gz"
 BUNDLE="storm_${VERSION}_linux_amd64.sigstore.jsonl"
 
 gh release verify "$VERSION" --repo "$REPO"
 gh release download "$VERSION" --repo "$REPO" \
   --pattern "$ARCHIVE" --pattern "$BUNDLE" --pattern SHA256SUMS
-gh release verify-asset "$VERSION" "$ARCHIVE" --repo "$REPO"
+for asset in "$ARCHIVE" "$BUNDLE" SHA256SUMS; do
+  gh release verify-asset "$VERSION" "$asset" --repo "$REPO"
+done
 sha256sum --ignore-missing --check SHA256SUMS
-SOURCE_REVISION="$(gh api "repos/$REPO/releases/tags/$VERSION" --jq .target_commitish)"
+SOURCE_REVISION=aeb25a76203c680dd818991399e67abf5fe43206
 gh attestation verify "$ARCHIVE" --repo "$REPO" --bundle "$BUNDLE" \
   --signer-workflow "$REPO/.github/workflows/release-cli.yml" \
   --source-ref refs/heads/master --source-digest "$SOURCE_REVISION" \
@@ -111,7 +114,13 @@ gh attestation verify "$ARCHIVE" --repo "$REPO" --bundle "$BUNDLE" \
 
 mkdir "storm-$VERSION"
 tar -xzf "$ARCHIVE" -C "storm-$VERSION"
-"./storm-$VERSION/storm" version --output json
+gh attestation verify "./storm-$VERSION/storm" --repo "$REPO" --bundle "$BUNDLE" \
+  --signer-workflow "$REPO/.github/workflows/release-cli.yml" \
+  --source-ref refs/heads/master --source-digest "$SOURCE_REVISION" \
+  --deny-self-hosted-runners
+"./storm-$VERSION/storm" version --output json |
+  jq -e --arg version "$VERSION" --arg revision "$SOURCE_REVISION" \
+    '.status == "ok" and .build.version == $version and .build.revision == $revision'
 ```
 
 The reported version/revision must match the verified release. Use [offline validation](../getting-started/offline-cli.md) with independently supplied local expected scope. Verification does not authorize a cloud action or prove recovery readiness.
@@ -120,4 +129,4 @@ The reported version/revision must match the verified release. Use [offline vali
 
 Before a draft exists, a failed attempt publishes no release; a new explicit dispatch can retry only if the version remains unused. If a draft/tag or partial upload exists, stop and inspect its source and assets. The workflow deliberately does not delete drafts, move tags, overwrite assets or silently resume unknown publication outcomes. Keep any incomplete draft unpublished until its exact provenance and asset set are reconciled under maintainer review.
 
-After publication, verify the immutable release and its assets. Corrections require a new version. Private adopter repositories can pin a binary after its release and verification. The published CLI `v0.1.0-alpha.1` uses the original validation contract. Source delivery [#52](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/52) adds the digest command using [recovery contracts v0.1.0-alpha.2](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/releases/tag/v0.1.0-alpha.2). It needs a separately qualified binary release before adopters use it in CI. Approved-plan identity, cloud execution, GitHub App installation, AI adapters, dashboards and the future monitoring application retain their delivery gates.
+After publication, verify the immutable release and its assets. Corrections require a new version. Review the pin in each adopter repository before using it in CI. The CLI uses [recovery contracts v0.1.0-alpha.2](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/releases/tag/v0.1.0-alpha.2). Operational approval, execution and live integrations require separate acceptance.
