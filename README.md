@@ -109,14 +109,15 @@ node scripts/simulate-recovery.mjs
 
 ## Offline Go CLI alpha
 
-Build the core executable `cmd/storm` with Go 1.26.11. The source uses immutable `storm-lib-recovery-contracts v0.1.0-alpha.2` for offline validation and configuration digests.
+Download the immutable [Storm CLI v0.1.0-alpha.2](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.2) for Linux amd64, macOS arm64 or Windows amd64. [Verify the package](docs/operations/releases.md#verify-before-use) before running it. To build from source instead, use Go 1.26.11.
 
 ```sh
 go build -trimpath -o storm ./cmd/storm
 ./storm validate --file examples/exercise.yaml --organization org-example --project project-example --output json
+./storm digest --file examples/exercise.yaml --organization org-example --project project-example --output json
 ```
 
-The immutable [v0.1.0-alpha.1 release](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.1) is published; source builds are separate candidates. See the [verification, exact CLI contract and exit codes](docs/getting-started/offline-cli.md). Validation checks an explicit local expectation; it does not authenticate, authorize, resolve secrets or perform recovery. Use `make check-go` for formatting, vet, combined race/statement coverage, executable acceptance, build and module integrity. The website remains in `storm-harbor-app`; Harbor Lens is a separate application.
+See the [CLI guide and exit codes](docs/getting-started/offline-cli.md). Validation checks an explicit local expectation. The digest compares declared intent across formatting changes. Both operations run offline and grant no authority to recover an environment. Use `make check-go` to check a source build.
 
 ## Customer documentation
 
