@@ -12,8 +12,8 @@ The accepted [assisted onboarding](assisted-onboarding.md) combines authorized G
 | --- | --- |
 | Public website and English documentation | Published |
 | Credential-free GCP-shaped simulations | Available in this repository; see [simulation pipelines](../operations/pipelines.md) |
-| Provider-neutral Go configuration validation | Immutable [v0.1.0-alpha.1](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/releases/tag/v0.1.0-alpha.1), verified through the public Go proxy/checksum database; offline library only |
-| Offline Go CLI | Immutable [v0.1.0-alpha.1](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.1); see [verification and exact usage](offline-cli.md). Validation only, no recovery execution |
+| Go configuration contracts | [Recovery contracts v0.1.0-alpha.2](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/releases/tag/v0.1.0-alpha.2) validate and normalize declarations offline |
+| Offline Go CLI | [Storm CLI v0.1.0-alpha.2](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.2) ships `storm validate` and `storm digest`. [Verify and run the CLI](offline-cli.md) |
 | GitHub App installation, published executor binaries, vault resolution, project provisioning and real recovery | Planned; no installation link or production recovery command is available yet |
 | Continuous controller, custom resource registry, Kubernetes CRDs and private AI adapters | Planned |
 | Human-directed AI assistance: Maya default or a customer-selected integration | Accepted central product direction; opt-in analysis, manifest/journey proposals, test and recovery assistance are planned, with mandatory human decisions |

@@ -1,30 +1,30 @@
 # Offline Go CLI
 
-**Storm CLI v0.1.0-alpha.1 is published as an immutable prerelease.** The first CLI is tracked by [delivery #14](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/14) and [adoption documentation #13](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/13), under [Journey #11](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/11) and [Epic #12](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/12). Use the [release/verification guide](../operations/releases.md) before executing a downloaded package. Source builds and temporary CI artifacts remain distinct from that release.
+**Storm CLI v0.1.0-alpha.2** checks a recovery declaration and compares its meaning across revisions. Use `storm validate` to check the file against the expected project. Use `storm digest` to tell a change in recovery intent from a formatting edit. Both commands run offline.
 
-The primary repository is `storm-harbor-control-plane` and the executable is `storm`. The published CLI alpha consumes recovery contracts `v0.1.0-alpha.1`. Source builds with `storm digest` consume the immutable normalization producer `v0.1.0-alpha.2`.
+The published executable uses [recovery contracts v0.1.0-alpha.2](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/releases/tag/v0.1.0-alpha.2). The [previous CLI](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.1) supports validation only.
 
 ## Install the verified alpha
 
-The [v0.1.0-alpha.1 release](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.1) contains three qualified native packages:
+The [v0.1.0-alpha.2 release](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.2) contains three qualified native packages:
 
 | Platform | Archive |
 | --- | --- |
-| Linux amd64 | `storm_v0.1.0-alpha.1_linux_amd64.tar.gz` |
-| macOS arm64 | `storm_v0.1.0-alpha.1_darwin_arm64.tar.gz` |
-| Windows amd64 | `storm_v0.1.0-alpha.1_windows_amd64.zip` |
+| Linux amd64 | `storm_v0.1.0-alpha.2_linux_amd64.tar.gz` |
+| macOS arm64 | `storm_v0.1.0-alpha.2_darwin_arm64.tar.gz` |
+| Windows amd64 | `storm_v0.1.0-alpha.2_windows_amd64.zip` |
 
 Each has a corresponding `.sigstore.jsonl` bundle. `SHA256SUMS` covers all three
 archives and all three bundles. Follow [Verify before use](../operations/releases.md#verify-before-use)
 with GitHub CLI 2.x >=2.93 to verify release/asset integrity, checksums and exact
 source/workflow provenance, then extract the archive to a directory you control.
-Release source is `8ccd823b207612c6d0f311a53fac46548aa320ff`; `storm version --output json`
-must report that revision and `v0.1.0-alpha.1`. On Windows use `storm.exe`.
+The release source is `aeb25a76203c680dd818991399e67abf5fe43206`. Running `storm version --output json`
+must report that revision and `v0.1.0-alpha.2`. On Windows use `storm.exe`.
 Other architectures are not claimed as published release targets; a reviewed
 source build follows the next section.
 
-Download the [exercise](https://github.com/Storm-Harbor/storm-harbor-control-plane/blob/v0.1.0-alpha.1/examples/exercise.yaml)
-or [restore](https://github.com/Storm-Harbor/storm-harbor-control-plane/blob/v0.1.0-alpha.1/examples/restore.yaml)
+Download the [exercise](https://github.com/Storm-Harbor/storm-harbor-control-plane/blob/v0.1.0-alpha.2/examples/exercise.yaml)
+or [restore](https://github.com/Storm-Harbor/storm-harbor-control-plane/blob/v0.1.0-alpha.2/examples/restore.yaml)
 fixture from the same immutable tag. Run the validation commands below from a
 directory containing those files under `examples/`, or select their local path.
 Validation requires no cloud, vault or product login and performs no recovery.
@@ -59,7 +59,7 @@ Flags support `--flag value` and `--flag=value`. Unknown or duplicate flags, pos
 
 ## Compare declared configuration intent
 
-Build the CLI from reviewed source to use the `digest` command introduced in [delivery #52](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/52). Installation instructions above refer to the published validation-only `v0.1.0-alpha.1` binary.
+The [verified release](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.2) includes the command introduced in [delivery #52](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/52). Run it against the same exercise you validated above.
 
 ```sh
 ./storm digest --file examples/exercise.yaml \
@@ -68,7 +68,9 @@ Build the CLI from reviewed source to use the `digest` command introduced in [de
 
 The command uses the same strict file, expected scope and decoding checks as `validate`. It returns `configurationDigest` with `normalizationVersion`, `configurationApiVersion`, `kind`, `algorithm` and `digest`. Store and compare those fields together. Equivalent declarations produce the same digest even when comments, formatting or mapping-key order change. A change to a declared value such as exercise expiry changes the digest. [Published normalization contract](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/blob/v0.1.0-alpha.2/docs/configuration-normalization-v1alpha1.md)
 
-The digest covers declared configuration and scope. Planned execution will also bind the policy, resolved targets and inputs, workflow or controller versions and recovery point under its own approval contract. Treat digests as correlatable metadata and apply the project's disclosure policy.
+Try this with a copy of the synthetic exercise. Add a YAML comment and run both commands again. The byte fingerprint in `validate` changes, while the complete `configurationDigest` stays the same. Change `ttlSeconds` to a different valid lifetime and run the commands again. Both fingerprints now change.
+
+Keep digest values inside the approved project boundary. Anyone with a matching value can correlate declarations. An execution plan also needs to bind the policy, resolved targets and inputs, workflow or controller versions and recovery point. A human must approve that plan separately.
 
 ## Structured results
 
@@ -93,4 +95,4 @@ Errors expose only a stable code, module, category, localization key and allowli
 
 `make check-go` checks formatting, vet, one combined race/statement-coverage run, actual executable scenarios, build and module integrity. The coverage threshold is 97% of native statements; independent branch/line measurements are not claimed. CI runs native executable acceptance on Linux, macOS and Windows, and qualifies only the actual OS/architecture observed in those jobs. Artifacts include build metadata and the source revision; immutable release checksums, signed provenance and installation are separate publication gates.
 
-The published alpha passed native executable acceptance, signing, immutable release verification and public-asset checks. Its Linux package also passed independent downloaded-package execution with network disabled. Release of a binary containing `storm digest` follows the same qualification process. The GitHub App, opt-in agent adapters, external bindings, orchestration, dashboards and live exercises follow their delivery stages in the [master plan](../SPECS-CONTROL-PLANE.md).
+[Release qualification #62](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/62) records native acceptance and public download checks. The Linux package also passed independent checks with networking disabled. GitHub App access, assisted onboarding and execution follow the [implementation plan](../SPECS-CONTROL-PLANE.md).
