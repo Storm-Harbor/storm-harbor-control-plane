@@ -262,7 +262,7 @@ disaster-recovery/
 - [ ] Authenticate webhook delivery, validate signature/timestamp/delivery identity as applicable, deduplicate and resist replay before scheduling work.
 - [ ] Resolve effective organization/project scope through authenticated installation identity plus authoritative membership/policy; YAML is never the authority.
 - [ ] Separate installation tokens, `GITHUB_TOKEN`, workflow OIDC identity, human approval and provider/vault authorization.
-- [ ] Enforce repository access and source commit selection; reject removed repositories, revoked installations and conflicting scope.
+- [ ] Connect the [selected repository check](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/66) to verified GitHub App identity and a current private binding authority. Prove removal, revocation, conflicting scope and commit denial before any repository read in an isolated installation.
 - [ ] Test one actor across two organizations/projects, colliding aliases, concurrent context switches and revoked access with no foreign data or effects.
 - [ ] Document actual installation/onboarding steps only when the App endpoint and operational ownership exist.
 

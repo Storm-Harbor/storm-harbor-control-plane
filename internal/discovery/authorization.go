@@ -53,19 +53,24 @@ func (a CollectionAuthorization) Check(ctx context.Context, actorRef string, sel
 	if err := validateCollectionAttempt(ctx, actorRef, selected, request); err != nil {
 		return err
 	}
+	_, err := a.checkValidated(ctx, CollectionPrincipal{ActorRef: actorRef, Scope: selected}, request)
+	return err
+}
+
+func (a CollectionAuthorization) checkValidated(ctx context.Context, principal CollectionPrincipal, request Request) (collectionWindow, error) {
 	if a.membership == nil {
-		return failure(ProjectMembershipUnavailable, "dependency")
+		return collectionWindow{}, failure(ProjectMembershipUnavailable, "dependency")
 	}
 
-	membership, err := a.membership.ResolveProjectMembership(ctx, ProjectMembershipLookup{ActorRef: actorRef, Scope: selected})
+	membership, err := a.membership.ResolveProjectMembership(ctx, ProjectMembershipLookup{ActorRef: principal.ActorRef, Scope: principal.Scope})
 	if ctx.Err() != nil {
-		return failure(CollectionCheckCancelled, "cancellation")
+		return collectionWindow{}, failure(CollectionCheckCancelled, "cancellation")
 	}
 	if err != nil {
-		return failure(ProjectMembershipUnavailable, "dependency")
+		return collectionWindow{}, failure(ProjectMembershipUnavailable, "dependency")
 	}
-	if membership.ActorRef != actorRef || membership.Scope != selected || !membership.Active || !membership.DiscoveryAllowed {
-		return failure(CollectionDenied, "authorization")
+	if membership.ActorRef != principal.ActorRef || membership.Scope != principal.Scope || !membership.Active || !membership.DiscoveryAllowed {
+		return collectionWindow{}, failure(CollectionDenied, "authorization")
 	}
-	return a.consent.checkConsent(ctx, CollectionPrincipal{ActorRef: actorRef, Scope: selected}, request)
+	return a.consent.checkConsent(ctx, principal, request)
 }
