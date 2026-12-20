@@ -6,6 +6,8 @@ The [first alpha](https://github.com/Storm-Harbor/storm-harbor-control-plane/rel
 
 ## Publication contract
 
+On a protected push to `develop` or `master`, the Linux job checks the original atomic Go coverage profile against tracked application sources. It retains only `coverage.out` in the separate `go-coverage-<run-id>-<attempt>` artifact for three days. Verify the repository, workflow, branch, revision, successful jobs and attempt before consuming a report. A rerun needs its own report. Pull requests and manual dispatches do not publish coverage. Coverage evidence alone cannot authorize a release.
+
 | Gate | Required behavior |
 | --- | --- |
 | Dispatch | Explicit maintainer invocation from canonical repository `master`; serialized runs; bounded alpha-version input; GitHub CLI 2.x >= 2.93 |
