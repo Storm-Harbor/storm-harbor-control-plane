@@ -15,6 +15,14 @@ This extends [Stage 04A and Stage 07](../SPECS-CONTROL-PLANE.md) under [Journey 
 
 The outcome is a reviewable starting journey, not a promise of complete automatic discovery. A Git-only onboarding remains useful and labels unobserved infrastructure unknown. Without eligible AI input, local deterministic collection and human/manual authoring remain available; there is no unapproved provider fallback.
 
+## How a selected repository is checked
+
+Imagine two projects that both use the alias `app-source`. They can even point to the same commit in two different repositories. Approval for the first project covers only its own repository. The second project needs its own approval.
+
+The internal [GitHub authorization check](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/66) verifies the actor's current project membership and the exact human-approved request. A separate authority must resolve the approved host, App, installation, owner, repository and commit. If the repository changes hands, the installation loses access or the consent window becomes too short, the check denies collection. Each attempt starts with a fresh decision.
+
+This behavior is tested with synthetic inputs. Connecting a live GitHub App still requires authenticated delivery, replay protection, current private bindings, path restrictions and a read-only collector. Keep installation details and credentials out of journey YAML.
+
 ## Temporary access and independent identities
 
 IAM defines permitted operations/resources. Workload identity authenticates the collector; a supported federation/token exchange supplies temporary credentials. Establish the initial trust and minimal roles through the customer's administrator and reviewed infrastructure owner. Generating bootstrap instructions does not apply them or grant permissions automatically.
