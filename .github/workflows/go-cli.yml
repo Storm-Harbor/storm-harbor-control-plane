@@ -49,6 +49,9 @@ jobs:
       - name: Isolated PostgreSQL membership acceptance
         if: runner.os == 'Linux'
         run: go test -tags postgres_integration -count=1 -run '^TestPostgresMembershipGatesConsent$' ./internal/discovery/postgres
+      - name: Check the original Go coverage profile
+        if: runner.os == 'Linux'
+        run: bash scripts/check-go-coverage.sh
       - name: Build candidate executable and provenance metadata
         env:
           SOURCE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -76,6 +79,18 @@ jobs:
           path: .artifacts/binary/
           if-no-files-found: error
           retention-days: 14
+      - name: Retain the protected push coverage profile
+        if: >-
+          runner.os == 'Linux' && github.event_name == 'push' && github.ref_protected &&
+          github.repository == 'Storm-Harbor/storm-harbor-control-plane' &&
+          (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/master')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: go-coverage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .artifacts/coverage.out
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
 
 # These are candidate CI artifacts, not a signed or immutable binary release.
 # Release, checksums/provenance qualification and adopter onboarding follow the
