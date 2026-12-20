@@ -151,6 +151,26 @@ exercise instant navigation, mobile submenus, keyboard access and storage failur
 - [Simulation pipelines](docs/operations/pipelines.md)
 - [Configuration plan](config/dr.config.example.yaml)
 
+### Publish the technical documentation
+
+Pushes and pull requests validate the site. The current site stays online while
+maintainers review a new revision. Only the canonical repository can publish.
+
+1. Check the current protected `master` commit. Verify its successful **Go CLI**
+   and **Documentation** push runs and the independent quality decision for
+   that same revision. Keep the evidence with the reviewer.
+2. After approval, a repository administrator records only the full lowercase
+   40-character commit SHA in the repository Actions variable `PAGES_QUALIFIED_SHA`.
+   This is a maintainer attestation. The workflow does not query the external
+   review system. Never put reports, credentials or private links in the variable.
+3. In **Actions → Documentation → Run workflow**, select `master`, enable
+   **Publish** and start a fresh run. The default manual run only validates.
+   The workflow checks the protected branch tip again before deployment.
+4. Verify the published site and deployment record. Clear the variable after
+   use or revocation and cancel any pending publication if approval is withdrawn.
+   A changed tip requires a new review. A failed publication requires a fresh
+   dispatch after checking the cause and confirming approval is still valid.
+
 ## Essential guardrails
 
 - ephemeral identity through GitHub OIDC and Workload Identity Federation;
