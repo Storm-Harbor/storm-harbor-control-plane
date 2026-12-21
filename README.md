@@ -171,6 +171,10 @@ maintainers review a new revision. Only the canonical repository can publish.
    A changed tip requires a new review. A failed publication requires a fresh
    dispatch after checking the cause and confirming approval is still valid.
 
+## Container images
+
+The planned public registry is `ghcr.io/storm-harbor`. The [local CLI image guide](docs/operations/releases.md#public-container-images) packages the verified Linux amd64 release for offline use. Use the existing native release until a verified public image digest is available.
+
 ## Essential guardrails
 
 - ephemeral identity through GitHub OIDC and Workload Identity Federation;
