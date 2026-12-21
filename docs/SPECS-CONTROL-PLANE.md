@@ -534,6 +534,7 @@ These controls are developed from Stage 02 onward. This stage is the final quali
 - [ ] Emit structured sanitized production events and separate security audit decisions; control verbosity and exclude unrestricted request/provider bodies.
 - [ ] Define bounded-label Prometheus/OTLP signals for queues/controllers, dependencies, denied operations, recovery outcomes and cleanup; protect metrics access and avoid customer identifiers/high-cardinality secrets.
 - [ ] Publish checksums/provenance/SBOM as applicable, pin action/runtime/dependency inputs, verify vulnerabilities and prevent release-tag/artifact replacement.
+- [ ] Qualify the first [public CLI container](operations/releases.md#public-container-images) for GitHub Container Registry. Bind the verified native release to its packaging revision, review all layers, attest the image digest, verify anonymous retrieval and rerun offline acceptance by digest. Keep the private Harbor Lens registry separate.
 - [ ] Validate rate/cost/resource limits, state-store durability, backups, replay/concurrency, upgrades, rollback, load and dependency outage behavior.
 - [ ] Maintain operator runbooks, support boundaries, incident response, vulnerability disclosure and compatibility/release policy.
 - [ ] Qualify only supported scenarios/platforms with executed acceptance and honest coverage measurements; report missing/skipped scenarios separately.

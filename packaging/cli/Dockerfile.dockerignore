@@ -1,0 +1,12 @@
+**
+!storm
+!LICENSE
+!build-info.txt
+!build-manifest.json
+!licenses/
+licenses/**
+!licenses/go-LICENSE.txt
+!licenses/recovery-contracts-LICENSE.txt
+!licenses/recovery-contracts-NOTICE.txt
+!licenses/yaml-v4-LICENSE.txt
+!licenses/yaml-v4-NOTICE.txt
