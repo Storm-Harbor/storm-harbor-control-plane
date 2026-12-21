@@ -181,6 +181,8 @@ printf '%s\n' "$rejection" | jq -e '.error.code == "SCOPE_MISMATCH"'
 
 ### Before public distribution
 
+The v0.1.0-alpha.2 binary was built with Go 1.26.11. Updating the source toolchain leaves that binary unchanged. For the first public image, use a new verified release built with the reviewed Go patch. Check the binary's embedded Go version against the manifest and repeat the image scan on the exact candidate.
+
 1. Qualify the exact protected `master` packaging commit and the immutable binary release independently. Keep the source revision in the OCI labels and the packaging revision in the image provenance. Inspect all layers, verify the binary and notices against the release, generate an SBOM and review vulnerability findings.
 2. Use a separate, owner-approved release job with narrowly scoped package write permission. Keep pull requests and ordinary builds read-only. Refuse an existing version tag. Record the registry digest and verify the attestation against the expected repository, workflow and revision.
 3. Confirm package ownership and visibility before announcing a release. [GitHub package visibility](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility) requires a separate decision. Making a package public is irreversible. Only change visibility after explicit owner approval.

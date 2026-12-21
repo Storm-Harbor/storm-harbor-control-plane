@@ -31,7 +31,7 @@ Validation requires no cloud, vault or product login and performs no recovery.
 
 ## Build reviewed source
 
-Use Go **1.26.11**, review the owning PR/revision and build from this repository:
+Use Go **1.26.12**, review the owning PR/revision and build from this repository:
 
 ```sh
 go build -trimpath -o storm ./cmd/storm
