@@ -5,6 +5,7 @@ The product owner accepted these decisions during the November 2026 design conve
 | Decision | Rationale and consequence |
 | --- | --- |
 | GitHub App + private central configuration repository | Reuse reviewed GitHub desired state and selected repository access without making customer projects public |
+| [Mandatory workload identity](github-execution.md#mandatory-workload-identity) (2026-12-22) | Each organization installs the shared App on selected repositories. Privileged Actions jobs must use OIDC. Customer-owned private Apps are optional and require native federation for workflow authentication. Human approval and tenant authorization remain independent. |
 | Bounded Go executors in hosted or self-hosted runners | Start without requiring a permanent recovery agent; private execution remains a customer choice |
 | Federated domain authority | GitHub declares intent; providers, state backends, backups, vaults and evidence retain their authoritative data |
 | Logical secret aliases + external bindings | Keep credentials and optionally sensitive identifiers outside GitHub; use scoped temporary identity and independent policies |

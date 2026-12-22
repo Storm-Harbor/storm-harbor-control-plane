@@ -11,6 +11,7 @@ The current planning delivery is [documentation #9](https://github.com/Storm-Har
 An organization describes recovery intent in its own private repository. Storm Harbor validates that intent, discovers authorized state, builds a frozen plan, obtains the required approval and executes bounded recovery phases in the organization's permitted environment. It verifies service/data outcomes and retains evidence outside the failure domain.
 
 - Organizations, projects, repositories, infrastructure and knowledge stay private by default.
+- [Mandatory federated workload identity](architecture/github-execution.md#mandatory-workload-identity) applies to privileged GitHub Actions jobs, including read-only discovery. Each organization can install the shared App. No permanent customer cloud credentials or App signing keys belong in workflows.
 - GitHub holds reviewed desired state. Cloud APIs, Terraform state backends, backup stores, vaults and evidence stores retain authority over their own domains.
 - The design is independent of cloud, identity provider, AI provider and a mandatory Kubernetes installation.
 - AWS, Azure, DigitalOcean, Oracle Cloud Infrastructure and GCP are adapter targets. Cross-cloud recovery requires tested source-to-target compatibility.
@@ -255,10 +256,11 @@ disaster-recovery/
 
 ### Stage 04 — GitHub App and trusted scope
 
-**Outcome:** an organization can install the integration for selected repositories, with authoritative scope and safe event handling.
+**Outcome:** each organization installs the shared Storm Harbor GitHub App on selected repositories. Registering a customer-owned private App is optional. The [mandatory identity controls](architecture/github-execution.md#mandatory-workload-identity) apply before any privileged job can access a customer system.
 
 - [ ] Define App hosting/ownership, organization installation, selected-repository permissions, token lifetime, key storage/rotation and uninstall behavior.
-- [ ] Keep the App signing key outside ordinary repository/job configuration; use minimum short-lived installation tokens.
+- [ ] Keep the shared App signing key in a protected signing service. Bind each installation to one verified organization and narrow each short-lived token to approved repository IDs and permissions. Never pass the key to workflows.
+- [ ] For an optional customer-owned private App, require native GitHub Actions OIDC federation for workflows acting as that App. Restrict each top-level caller, branch, environment and event. Reject unsupported exchanges and prohibit key or personal-token fallback.
 - [ ] Authenticate webhook delivery, validate signature/timestamp/delivery identity as applicable, deduplicate and resist replay before scheduling work.
 - [ ] Resolve effective organization/project scope through authenticated installation identity plus authoritative membership/policy; YAML is never the authority.
 - [ ] Separate installation tokens, `GITHUB_TOKEN`, workflow OIDC identity, human approval and provider/vault authorization.
@@ -329,9 +331,10 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 - [ ] Pin workflow actions/executors by immutable revision/digest; validate artifact provenance and minimum job permissions.
 - [ ] Support declared GitHub-hosted and customer self-hosted execution targets, with real acceptance for each supported platform/capability.
 - [ ] Isolate private runner groups/identities, reject untrusted fork/PR code from privileged runners and prevent credential/workspace reuse.
-- [ ] Validate OIDC issuer, audience, expiry and permitted repository/workflow/environment claims against customer-controlled trust policy.
+- [ ] Require job-scoped OpenID Connect (OIDC) for privileged Actions jobs on hosted and self-hosted runners. Verify signature, issuer, recipient-specific audience, time bounds, repository and owner IDs, protected ref, event, environment and trusted workflow revisions. Reject missing or conflicting evidence.
+- [ ] Test cross-organization and cross-project substitution, an untrusted caller invoking a trusted reusable workflow, replay, revoked consent and changed plans. Prove denial before granting access. Offline validation must work with no identity or network.
 - [ ] Use independent read-only collection, constrained proposal-publication and recovery-execution capabilities. No collection identity may administer IAM, widen itself or obtain implicit mutation/vault access. Document job/consent windows separately from actual provider credential TTL and revocation behavior.
-- [ ] Use a reviewed local identity/broker when direct provider federation is unsupported; do not promise universal native OIDC support.
+- [ ] Require a customer-approved broker that verifies the job's OIDC identity when direct cloud or vault federation cannot enforce the policy. Deny the job if neither route qualifies. Keep independently approved emergency access outside this workflow.
 - [ ] Bound job duration, concurrency, cancellation and retries; distinguish diagnostic IDs from authorization and durable idempotency.
 - [ ] Emit sanitized structured execution/audit events from the first worker. A successful job start is not recovery success.
 
@@ -343,7 +346,7 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 
 - [ ] Version the provider/placement/secret binding and resolver ports without adding raw secrets or sensitive vault paths to the core declaration.
 - [ ] Scope every lookup by authenticated organization/project, purpose, resource, operation and approved plan/version.
-- [ ] Exchange temporary workload identity for minimum provider/vault capability, with explicit expiration, audience and revocation semantics.
+- [ ] Exchange a fresh audience-bound identity for the minimum provider or vault permission per step. Verify actual lifetime, revocation and cleanup on failure or cancellation. Prohibit static cloud keys, stored vault tokens and ambient runner credentials as substitutes.
 - [ ] Prefer dynamic database credentials where the actual integration supports them; separately rotate/version any unavoidable static password.
 - [ ] Keep sensitive execution on an isolated customer runner when a credential or data cannot leave that environment.
 - [ ] Prevent disclosure through logs, exceptions, command arguments, subprocess environments, caches, files, artifacts and AI input. Masking alone is insufficient.
