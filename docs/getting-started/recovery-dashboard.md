@@ -2,6 +2,8 @@
 
 **Accepted design; not implemented yet.** Each customer-owned recovery repository may have its own central read-only dashboard, built from reviewed reporting inputs and published through an approved host. This is separate from the public Storm Harbor website and the future operational console. Follow [Stage 08A](../SPECS-CONTROL-PLANE.md#stage-08a-repository-dashboard-and-historical-reports) for implementation and acceptance gates.
 
+The [free edition](../architecture/editions-and-governance.md) covers the exercise history of an authorized repository. Cross-department reporting and actual incident views require separate private commercial components. Filter by current access before computing any totals or drawing dependencies.
+
 ## What the dashboard shows
 
 | View | Intended content |

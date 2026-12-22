@@ -19,10 +19,16 @@ An organization describes recovery intent in its own private repository. Storm H
 - Recovery is a versioned YAML journey. User-defined resource kinds and controllers are part of the target design; native Kubernetes CRDs belong to the Kubernetes adapter.
 - Each private recovery repository may have its own optional dashboard: run history, gap-analysis checklists, phase outcomes and dependency/journey diagrams using the Storm Harbor visual identity. Publication is a scoped projection of evidence, with independently verified audience and hosting controls.
 - AI is a central product pillar for opt-in repository analysis, manifest/journey creation, test/exercise assistance, gap analysis and recovery assistance. Maya is the default integration; customers can explicitly choose another conforming agent/provider or disable AI. Activation remains a project decision and does not export its knowledge base.
-- Storm Harbor is open source; Maya is proprietary and closed source. The default integration consumes an authorized versioned API/contract and does not publish, bundle or relicense Maya's code. Maya access/entitlement/license terms remain separate; no Maya account or private source is required for deterministic recovery.
+- The exercise core is open source. Maya is proprietary and closed source. Keep its code outside the public distribution. Use only a separately authorized versioned API. Deterministic exercises require no Maya account or private source.
 - A human always decides. People review AI proposals and approve the exact test/recovery plan, target and limits before execution. Maya and alternatives cannot approve their own proposals, change an approved plan or gain access to another project's knowledge. Material changes, expiry or revocation require a new human decision, including emergencies.
 - Assisted onboarding imports selected Git declarations and explicitly authorized read-only infrastructure observations through a bounded temporary collector. It proposes manifests/journeys/tests with evidence and gaps; collection, proposal writing and recovery execution use separate identities and human decisions.
 - Technical documentation is English. The public website maintains all configured locales, currently 25 language/regional options.
+
+### Edition and ownership decision
+
+The [22 December 2026 decision](architecture/editions-and-governance.md) applies throughout this plan. The **free and open-source edition is for DR exercises only**, including preparation, rehearsal, reporting and corrective retests. It supports centralized and departmental configurations with shared Git policies, local validation and mandatory security controls. A company can rehearse automatically while its own teams retain operational recovery.
+
+Managed corporate governance and real incident assistance and execution have separate commercial responsibilities. Their implementations, tests, workflows, packaging and releases must remain private. Stage 11 is entirely commercial. Stages 04A, 05–10 and 12–16 follow the purpose of each operation. Public code may support isolated exercises, never a real incident. A trial requires its own access policy. No runtime capability is delivered by this decision.
 
 ### Business continuity references
 
@@ -52,7 +58,7 @@ Stages identify acceptance boundaries, not calendar promises. Independent work c
 | 08A | Optional repository recovery dashboard and historical reports | 03, 07–08; approved projection and publication audience | Planned; independent of the operational console |
 | 09 | GCP target creation/reuse and infrastructure-owner integration | 05, 06, 08 | Design documented; adapter planned |
 | 10 | Isolated end-to-end recovery exercise | 03–09 and independent evidence path | Planned |
-| 11 | Authorized retained restore, cutover and emergency execution | 10 and approved incident controls | Planned |
+| 11 | Authorized retained restore, cutover and emergency execution | 10 and approved incident controls | Private commercial implementation only, planned |
 | 12 | Extensible resources, controllers and Kubernetes integration | Versioned admission/status/run contracts from 08; safe lifecycle evidence | Planned |
 | 13 | Additional cloud adapters and tested multicloud mappings | 08–11 patterns; acceptance per provider/mapping | Planned |
 | 14 | Human-directed AI assistance for tests, gaps and recovery | Trusted scope, human-decision and deterministic tool/run contracts from 04–08 | Planned central capability; deterministic recovery remains independent |
@@ -88,14 +94,15 @@ See the [onboarding guide](getting-started/assisted-onboarding.md). [Delivery #3
 
 | Owner | Existing responsibility |
 | --- | --- |
-| `storm-harbor-control-plane` | Primary repository for Go CLI, GitHub App/bots, orchestration, APIs, adapters, controllers/CRDs and internal packages; also technical documentation, legacy simulations and demand records |
+| `storm-harbor-control-plane` | Primary public owner of the Go CLI, common GitHub integration, exercise orchestration, exercise APIs, adapters, controllers, documentation and simulations |
+| Private commercial repositories | Managed governance and separate operational recovery assistance and execution, with independent build and access boundaries |
 | `storm-lib-recovery-contracts` | Shared Go configuration semantics, strict YAML/schema validation, versioned semantic digests and typed errors |
 | `storm-harbor-app` | Static multilingual product website and transitional application scaffold |
 | `harbor-lens` | Separate operational frontend and synthetic sandbox; future scoped core API consumer |
 | `.github` | Public profile, engineering guidance, contribution/security policies and delivery practices |
 | Customer-owned private repository | Recovery declarations, reviewed policies/runbooks and authorized source references; never shared customer knowledge or secret values |
 
-The owner selected `storm-harbor-control-plane` as the primary repository for core implementation on 2026-11-13. Organize Go commands and internal domain/application/adapter packages there; separate runtime components do not imply separate repositories. Sites and user-facing applications remain separate. The product website stays in `storm-harbor-app` at `stormharbor.io`; a future monitoring-center application will have its own delivery and consume the control-plane APIs. GitHub App/bots are core integrations, distinct from that user-facing application. Existing technical source documentation can accompany implementation; this decision does not silently migrate its current publisher. The already published `storm-lib-recovery-contracts` version remains an immutable compatibility dependency. New core repository extraction requires a concrete separately approved need; it is not the default plan. Native owning issues and producer publication gates still apply.
+The 13 November 2026 decision places shared contracts, the GitHub App integration and Go exercise commands, APIs and adapters in `storm-harbor-control-plane`. Keep domain, application and adapter packages separate inside the repository. The website remains in `storm-harbor-app` and the public frontend in `harbor-lens`. The documentation publisher and immutable `storm-lib-recovery-contracts` dependency stay in place. The commercial components have separate private owners. Further extraction requires an explicit decision, an owning issue and published contracts before adoption.
 
 ### Independent reference workload — Signal Echo
 
@@ -228,7 +235,8 @@ First source slice: [Journey #11](https://github.com/Storm-Harbor/storm-harbor-c
 
 **Outcome:** the initial adopter has a private source of recovery intent that consumes Storm Harbor without exposing projects or forking its engine.
 
-- [ ] After Stage 02, create the approved private recovery configuration repository as `<customer-org>/harbor-disaster-recovery`. Projects in one repository retain their own scopes and journeys. Where projects need different readers, document a separate restricted repository under the same adoption policy.
+- [ ] Support [one or several private recovery repositories](architecture/editions-and-governance.md#one-organization-several-recovery-repositories) in one organization. Use `harbor-disaster-recovery` for a shared audience or `harbor-disaster-recovery-<department>` for independent readers. In the latter model an unsuffixed baseline repository is optional.
+- [ ] Bind each repository by verified installation, owner and repository IDs. Require separate project and journey grants, targets, approvers, runner privileges and evidence audiences. Deny a substituted repository even with the same project alias and commit.
 - [ ] Confirm repository owners, effective product scope, branch protection/review rules and the selected source-repository allowlist.
 - [ ] Add synthetic starting configurations and customer-owned runbooks/policies. Real adopter names, project IDs and bindings remain private; public templates stay synthetic.
 - [ ] For the Signal Echo reference pilot, keep its application/infrastructure repositories independently owned and pin only the explicitly authorized workload versions and synthetic fixture contract. The reference does not select or create an adopter's private recovery repository automatically.
@@ -241,13 +249,16 @@ First source slice: [Journey #11](https://github.com/Storm-Harbor/storm-harbor-c
 
 **Exit:** private declarations pass the offline workflow; repository access and ownership are verified. This stage precedes live exercises and does not itself authorize App installation privileges, HCP applies or cloud provisioning.
 
-Suggested layout, not an implemented automatic discovery convention:
+Suggested multi-project layout for any one recovery repository. See the [generated exercise files](getting-started/assisted-onboarding.md#generated-exercise-files-and-reusable-workflows) for a concrete example. Automatic discovery remains planned.
 
 ```text
-disaster-recovery/
-  recovery/configurations/    # versioned exercise/restore declarations
-  recovery/policies/          # reviewed requirements; engine contract delivered later
-  recovery/journeys/          # dependency order/runbooks; journey contract delivered later
+harbor-disaster-recovery/
+  recovery/policies/          # reviewed policies and pinned baseline references
+  projects/<project>/
+    configurations/           # versioned declarations
+    journeys/<journey>/
+      journey.yaml            # dependencies and exercise objectives
+      terraform/              # optional generated files for isolated exercises
   docs/ownership.md
   docs/emergency-access.md    # procedure and aliases, never emergency keys
   .github/CODEOWNERS
@@ -359,6 +370,7 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 
 **Outcome:** the system can explain what is protected, where its evidence comes from and what blocks recovery.
 
+- [ ] Run the [5,001-repository synthetic scale scenario](architecture/editions-and-governance.md#scale-and-acceptance) before claiming enterprise scale. Keep the 32-source request ceiling, scope every page and batch, test revocation during collection, duplicate events, restart, throttling and fair progress across departments.
 - [ ] Version source/provider discovery ports and normalized service/environment/resource/dependency/recovery-point projections.
 - [ ] Start with Git-only declared-state analysis and GCP read-only metadata under approved scope/temporary identity. An unavailable source yields partial/unknown results; future providers require their own supported capability/IAM/TTL mapping.
 - [ ] Correlate immutable Git revisions with observed resources, preserving completeness, timestamps, drift and evidence references. Do not equate recently collected metadata, backup existence or successful API access with recoverability.
@@ -376,6 +388,10 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 ### Stage 08 — Policy, planning and durable orchestration
 
 **Outcome:** every future mutation belongs to an independently authorized immutable plan and a resumable run.
+
+- [ ] Open source must verify the pinned baseline and local policies without a commercial dependency. Reject a weakened baseline or missing required policy. Reapprove changes to the effective policy digest.
+- [ ] Test cross-department prerequisites through authorized status only. Block dependent steps when status is stale or unknown. Prevent concurrent changes to the same target. No implied grants through dependencies.
+- [ ] Keep centralized policy distribution, time-bounded exception administration, portfolio evidence and management review in private commercial repositories. A governance entitlement grants no incident authority.
 
 - [ ] Publish journey/DAG, policy, approval, run-state, checkpoint and evidence contracts before their consumers.
 - [ ] Evaluate the intersection of installation, project, environment and run policies; repository configuration cannot relax an organizational ceiling.
@@ -430,6 +446,9 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 
 **Outcome:** the initial adopter can execute and verify a recovery rehearsal without modifying protected production resources.
 
+- [ ] Verify the [business service objective](architecture/editions-and-governance.md#an-exercise-that-measures-the-business-outcome), impact tolerance, minimum acceptable service, RTO, RPO and critical dependencies. Record each result separately, assign gaps and retain evidence of a retest.
+- [ ] Prove that changing a mode, address, plugin, resumed job or generated caller cannot turn a drill into a retained restore, live DNS change or production traffic switch. Deny before any effect and repeat after interruptions.
+
 - [ ] Select `exercise`, a new target or existing isolated sandbox, positive expiry and cleanup restricted to proven run-created resources.
 - [ ] Use synthetic/sanitized data by default; production backup use requires explicit access, isolation, encryption and residency approval.
 - [ ] Verify the recovery point, rebuild infrastructure through its owner and deploy reviewed immutable application images/revisions through application-owned workflows.
@@ -442,12 +461,16 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 - [ ] When the repository dashboard is enabled, publish the approved exercise summary, gaps, measured outcomes and diagram; record publication failure separately from recovery/cleanup outcomes.
 - [ ] Complete at least three consecutive isolated exercises meeting their declared objectives before leaving mock mode for that supported scenario.
 
-**Exit:** functional recovery objectives and cleanup are measured, not inferred from a green workflow. An exercise never redirects production traffic automatically.
+**Exit:** verify service objectives and cleanup independently. An exercise must never redirect production traffic, even with manual approval.
 
 ### Stage 11 — Retained restore and emergency operation
 
 **Outcome:** a separately approved incident recovery can restore into a retained target and, when authorized, move service traffic.
 
+**Private commercial delivery only.** This includes incident-specific advice, assisted manual recovery, generated operational actions, failover, rollback and return to normal service. Keep all implementation outside public repositories. Open-source releases must neither contain nor load these capabilities.
+
+- [ ] Enforce separate server-side commercial eligibility, current scope, human approval and provider authorization. Test refusal of exercise-only, governance-only, expired, revoked and trial requests. A valid entitlement alone cannot authorize recovery.
+- [ ] Keep evidence accessible and preserve any existing resources when eligibility changes. Block new privileged actions, reconcile in-flight work safely and provide independently approved emergency procedures.
 - [ ] Require `restore`, explicit target/recovery-point selection, `retained`/`retain` lifecycle and no automatic expiry cleanup.
 - [ ] Establish independent incident permissions and an attributable human decision for the exact plan, target, data, identities and destination network. Maya/other agents cannot approve an emergency action or bypass this gate.
 - [ ] Validate integrity and business readiness before a separately approved cutover; application owners retain release, migration and traffic authority.
@@ -515,7 +538,7 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 
 **Outcome:** a user can manage authorized recovery through an API/console using the same contracts as CLI/workflows.
 
-The Go APIs belong to the primary control-plane repository. The separate monitoring-center application is **Harbor Lens**, in `harbor-lens`; the website stays in `storm-harbor-app`. See the [Harbor Lens plan](SPECS-HARBOR-LENS.md) for sandbox, private observation, Harbor groups and approved operation. The first synthetic frontend may proceed without an unpublished API; live integration retains all producer/security gates.
+Public exercise APIs belong to the primary control-plane repository. **Harbor Lens** in `harbor-lens` owns the synthetic sandbox and public exercise experience. Managed governance and incident features require private APIs and private UI artifacts. The website stays in `storm-harbor-app`. See the [Harbor Lens plan](SPECS-HARBOR-LENS.md) for observation, Harbor groups and approvals.
 
 - [ ] Publish transport-neutral domain contracts and explicit versioned OpenAPI/safe error mappings before API consumers.
 - [ ] Implement configurable human identity and authoritative organization/project access, including revocation and protected route/resource policies.
@@ -558,6 +581,9 @@ This is an independent track. Sponsorship never grants product authorization, pr
 - [ ] Track funding activation separately in [community #3](https://github.com/Storm-Harbor/.github/issues/3) and the [readiness guide](community/cncf-readiness.md).
 
 ## 5. Cross-cutting gates for every executable delivery
+
+- [ ] Build and test the public exercise distribution without private modules, credentials or subscriptions. Inspect CLI commands, OCI layers, dependency lists, generated callers and browser assets for proprietary implementation or incident execution paths. Test private builds and entitlements in their owning repositories.
+- [ ] Define trial scope, expiry, cancellation and safe cleanup before activation. Keep trial credentials, evidence and isolated targets separate from live recovery. Do not equate payment, trial status or sponsorship with authorization.
 
 Before enabling an operation, its owning issue must prove the applicable items below. They apply to retries, background work, callbacks, caches and extensions as well as initial requests.
 

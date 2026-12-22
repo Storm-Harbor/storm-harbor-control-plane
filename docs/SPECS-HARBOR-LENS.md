@@ -6,12 +6,14 @@ This is accepted architecture, not a claim of implemented production capabilitie
 
 ## Ownership
 
+Follow the [edition boundaries](architecture/editions-and-governance.md). The public sandbox may illustrate simulated journeys with synthetic data. A department can inspect its own authorized exercise reports. Commercial governance views and operational incident controls must ship from private repositories and restricted artifacts. The public Lens bundle must contain no paid implementation, even behind hidden routes.
+
 | Repository | Responsibility |
 | --- | --- |
-| `storm-harbor-control-plane` | Go APIs, CLI, GitHub App/bots, orchestration, collectors, adapters, controllers and contract ownership |
+| `storm-harbor-control-plane` | Shared contracts, Go exercise APIs, CLI, GitHub App integration and exercise orchestration |
 | `harbor-lens` | Separate browser application, presentation and sandbox; future consumer of published core APIs |
 | `storm-harbor-app` | Existing multilingual product website at `stormharbor.io`; stays in its repository |
-| Customer recovery repository | Private YAML intent and optional historical report site; no fork of the engine |
+| Customer recovery repositories | Private declarations per shared audience or department, with optional scoped exercise history |
 | Existing contract module | Immutable `RecoveryConfiguration v1alpha1` compatibility dependency |
 
 Backend components target Go 1.26.x. Browser HTML/CSS/JavaScript and development/build tools are separate. No new core repository is needed for a collector or Lens API. The first UI slice proceeds independently because it uses synthetic local fixtures and consumes no unpublished API.
@@ -139,10 +141,13 @@ Revised estimate after frontend, identity and hosting refinements: specification
 ### L4 — Harbor groups
 
 - [ ] Implement explicit membership, per-member projections and access revalidation.
+- [ ] Keep local exercise evidence available without a subscription. In the commercial portfolio, filter before aggregation, count unique eligible services and separate passed, missed, untested and unknown outcomes. Prove that a hidden department contributes no data, counts or graph edges.
 - [ ] Preserve independent failure domains, quotas and freshness during partial outages.
 - [ ] Require a separately owned administrative contract for any cross-organization aggregation.
 
 ### L5 — Approved operations
+
+Operational recovery is commercial only. A simulated action or a paid governance view cannot start it.
 
 - [ ] Connect core planning/approval/execution only after producer publication gates.
 - [ ] Freeze scope, source revision, target, journey/schema/controller versions and exact-plan digest.

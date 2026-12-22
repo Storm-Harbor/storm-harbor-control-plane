@@ -12,8 +12,10 @@ The [complete control-plane plan and checklists](SPECS-CONTROL-PLANE.md) breaks 
 | M3: adapters and human-directed AI | capability/version registry; independent cloud adapters; Maya-default, customer-selectable AI/RAG/CLI for analysis, journeys, tests and recovery assistance | planned; AI is a central workstream, activation is opt-in and decisions remain human |
 | M4: extensions and Kubernetes | custom kinds/Go controllers, admission/versioning, native CRDs and Operator | planned |
 | M5: isolated recovery | disposable targets, verified restore, cleanup under partial failure and independent evidence | planned |
-| M6: authorized real recovery | immutable approvals, ephemeral access, deterministic execution, kill switch and runbooks | planned |
+| M6: authorized real recovery | immutable approvals, ephemeral access, deterministic execution, kill switch and runbooks | planned, private commercial implementation only |
 | M7: validated multicloud mappings | supported source/target combinations across AWS, Azure, DigitalOcean, OCI and GCP | planned |
+
+The [edition boundaries](architecture/editions-and-governance.md) apply across milestones. Free execution ends with isolated exercises. Common policies can be reviewed and verified locally. Managed corporate oversight, live incident assistance and operational recovery are private commercial capabilities.
 
 Cloud independence and multicloud topology belong in M1 contracts. M7 proves concrete cross-cloud combinations; earlier adapters must not require a GCP-shaped core. Managed-service portability is explicit and tested rather than inferred from provider names.
 

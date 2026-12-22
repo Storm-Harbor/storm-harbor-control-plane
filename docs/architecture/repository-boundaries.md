@@ -6,6 +6,8 @@ The [platform contract](platform-contract.md) is the accepted target. New execut
 
 ## Current repositories
 
+The [edition decision](editions-and-governance.md) limits public implementation ownership below to common contracts, exercise capabilities and synthetic demonstrations. Commercial governance and operational recovery have separate private code, workflows, tests, packages and release authority. Customer recovery repositories store their own declarations and logical references. They never serve as distribution channels for proprietary code.
+
 | Repository | Owns | Does not own |
 | --- | --- | --- |
 | `storm-harbor-app` | existing product website and transitional login/MFA/application scaffold; the website remains published at `stormharbor.io` | recovery domain execution, authoritative inventory or the future separately delivered monitoring-center app |
@@ -15,7 +17,7 @@ The [platform contract](platform-contract.md) is the accepted target. New execut
 | `api-auth` | optional identity integration currently used by the legacy BFF | a mandatory identity provider for all Storm Harbor adopters; product authorization or recovery execution |
 | `hub-ai` / Maya and project-owned AI/RAG/CLI | optional, scoped intelligence behind a versioned adapter; hub-ai is still under development | mandatory AI, replicated customer knowledge, unrestricted cloud access or deterministic recovery authority |
 
-The owner selected `storm-harbor-control-plane` as the primary implementation repository on 2026-11-13. It will own the Go CLI, GitHub App/bots, orchestration, APIs, adapters, controllers/CRDs and internal packages. These remain separate domain/application/adapter boundaries inside the repository; multiple core commands or deployment units do not require multiple repositories. Sites and user-facing applications are separate. The product website remains in `storm-harbor-app`, published at `stormharbor.io`. The separate `harbor-lens` application starts with a synthetic sandbox and will consume published core APIs; see the [Harbor Lens plan](../SPECS-HARBOR-LENS.md). GitHub App/bots refer to integrations, not that future user-facing application. Technical source documentation may accompany code; the existing documentation publisher is not moved implicitly.
+The owner selected `storm-harbor-control-plane` as the primary implementation repository for the public core on 2026-11-13. It will own the Go CLI, GitHub App/bots, orchestration, APIs, adapters, controllers/CRDs and internal packages. These remain separate domain/application/adapter boundaries inside the repository; multiple core commands or deployment units do not require multiple repositories. Sites and user-facing applications are separate. The product website remains in `storm-harbor-app`, published at `stormharbor.io`. The separate `harbor-lens` application starts with a synthetic sandbox and will consume published core APIs; see the [Harbor Lens plan](../SPECS-HARBOR-LENS.md). GitHub App/bots refer to integrations, not that future user-facing application. Technical source documentation may accompany code; the existing documentation publisher is not moved implicitly.
 
 The already released `storm-lib-recovery-contracts` remains a pinned immutable dependency for compatibility. Preserve its published module paths/tags; any consolidation or extraction needs an explicit migration. No new core repository is created by default.
 

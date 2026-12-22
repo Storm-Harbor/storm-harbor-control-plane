@@ -1,6 +1,6 @@
 # GitHub App and executor architecture
 
-**Accepted design; execution components planned.** GitHub holds reviewed desired state. A customer installs the Storm Harbor GitHub App in its organization and grants access only to selected repositories. A private central repository declares recovery intent and references authorized application/infrastructure repositories. Installation does not copy those repositories into Storm Harbor or expose them publicly.
+**Accepted design; execution components planned.** GitHub holds reviewed desired state. A customer installs the Storm Harbor GitHub App in its organization and grants access only to selected repositories. [One or several private recovery repositories](editions-and-governance.md#one-organization-several-recovery-repositories) declare intent and reference authorized application and infrastructure repositories. Installation does not copy those repositories into Storm Harbor or expose them publicly.
 
 ## Execution flow
 
@@ -14,7 +14,7 @@ An installation token for reading a repository, a GitHub Actions `GITHUB_TOKEN`,
 
 ## Mandatory workload identity
 
-**Required design for Stages 04–06. Implementation and live verification are pending.** Each organization installs the same Storm Harbor GitHub App once and selects its repositories. A customer can run many projects and journeys from `harbor-disaster-recovery`. Each request still needs an independent check of the installation, organization, project, repository and approved revision. The repository name alone grants no access.
+**Required design for Stages 04–06. Implementation and live verification are pending.** Each organization installs the same Storm Harbor GitHub App once and selects its repositories. Each authorized recovery repository can contain many projects and journeys. A sibling department needs its own grant even under the same installation. Each request still needs an independent check of the installation, organization, project, repository and approved revision. The repository name alone grants no access.
 
 | Access path | Required proof and limit |
 | --- | --- |

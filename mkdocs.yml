@@ -64,6 +64,7 @@ nav:
   - Plan and checklists: SPECS-CONTROL-PLANE.md
   - Harbor Lens plan: SPECS-HARBOR-LENS.md
   - Architecture:
+      - Exercises and commercial boundaries: architecture/editions-and-governance.md
       - Platform contract: architecture/platform-contract.md
       - Engineering standards: architecture/engineering-standards.md
       - Resource extensibility: architecture/extensibility.md
