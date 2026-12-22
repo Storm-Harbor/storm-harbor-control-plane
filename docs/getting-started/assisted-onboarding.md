@@ -25,6 +25,8 @@ This behavior is tested with synthetic inputs. Connecting a live GitHub App stil
 
 ## Temporary access and independent identities
 
+The planned default is to install the shared Storm Harbor App on selected repositories. Customers do not need to register an App. For cloud or vault discovery through GitHub Actions, the customer must configure [OIDC trust](../architecture/github-execution.md#mandatory-workload-identity) for a dedicated read-only job. If the provider cannot verify that identity, use an approved broker or leave the source unobserved. Never paste credentials into a journey. A customer-owned private App is optional and requires native OIDC when a workflow acts as the App.
+
 IAM defines permitted operations/resources. Workload identity authenticates the collector; a supported federation/token exchange supplies temporary credentials. Establish the initial trust and minimal roles through the customer's administrator and reviewed infrastructure owner. Generating bootstrap instructions does not apply them or grant permissions automatically.
 
 | Source | Proposed mechanism | Boundary |

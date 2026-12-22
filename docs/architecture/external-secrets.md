@@ -6,8 +6,8 @@
 
 1. Establish the authenticated installation/workload and effective organization/project scope independently of YAML.
 2. Validate the declaration, actual source/target, current policy and approved immutable plan.
-3. Present a short-lived workload identity to the customer's trust broker/provider where supported. Validate issuer, audience, expiry, installation/repository identity, immutable workflow identity and permitted branch/environment claims. Subject claims must match the customer's explicit trust policy.
-4. Exchange it for the minimum operation/resource capability for this step. OIDC federation support and claim semantics are provider-specific; use a reviewed broker or local identity adapter when a provider cannot support the desired exchange directly.
+3. For GitHub Actions, enforce [mandatory OIDC](github-execution.md#mandatory-workload-identity) on hosted and self-hosted runners. Present a fresh token for the intended provider, vault or approved broker. Validate the job and independently resolve its authorized installation and project.
+4. Exchange it for the minimum permission for this operation and resource. When direct federation cannot enforce the policy, require a customer-controlled broker that validates the job first. Otherwise deny access. Never retry with static credentials or an ambient runner identity.
 5. Resolve only the authorized secret/version/purpose, use it for the bounded step and revoke/expire access promptly. Prefer dynamically generated database credentials when the actual database/vault integration supports them.
 6. Record an allowlisted audit outcome and non-sensitive binding/version provenance. Never record secret bytes, raw provider errors, prompts containing credentials or unrestricted environment dumps.
 

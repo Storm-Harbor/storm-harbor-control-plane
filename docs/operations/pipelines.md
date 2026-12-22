@@ -184,17 +184,17 @@ The file will be created at `artifacts/evidence/gke-recovery.json`.
 
 ## Evolution toward real adapters
 
-Replacing the mock with real execution must preserve the same phase and evidence contract while adding:
+Real adapters must preserve the phase and evidence contract. Mock runs remain credential-free.
 
-1. read-only planning and a serialized diff;
-2. an approval environment for `mode=recovery`;
-3. OIDC/WIF only in the mutating job;
-4. action images and actions pinned by digest/SHA;
-5. a policy check immediately before each mutation;
-6. timeout, classified retry, and an idempotency key;
-7. validation independent of the executor;
-8. cleanup that is always executed and evidenced;
-9. KMS signing and upload to immutable storage.
+1. Separate read-only discovery and planning from proposal publication and execution. Record the reviewed changes.
+2. Require human approval for the exact exercise or recovery plan, target and limits before execution.
+3. Use [mandatory OIDC](../architecture/github-execution.md#mandatory-workload-identity) in each job that needs privileged access, including read-only inventory. Give each job its own audience and minimum permissions.
+4. Pin action images by digest and actions by full commit SHA.
+5. Recheck approval and policy immediately before each mutation.
+6. Bound retries and timeouts and use an idempotency key.
+7. Verify results independently of the executor.
+8. Run and record cleanup, including on failure or cancellation.
+9. Sign the evidence using KMS and upload it to immutable storage.
 
 !!! warning "Do not enable scheduling yet"
     Periodic execution should be introduced only after budget, quotas, isolation, cleanup under failure, the kill switch, and emergency stop have been proven in disposable environments.
