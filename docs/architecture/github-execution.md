@@ -24,6 +24,14 @@ An installation token for reading a repository, a GitHub Actions `GITHUB_TOKEN`,
 
 GitHub currently limits native App federation to organization-owned private Apps installed only on the owning account. The feature is in public preview. Its [trust policy](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/creating-a-workload-federation-policy-for-a-github-app) matches the **top-level caller**. For example, trust the reviewed dispatch workflow in the customer's recovery repository on one protected branch, with an explicit event and protected environment. Pin the reusable Storm Harbor workflow by full commit SHA. A different caller using that same reusable workflow must be denied.
 
+### One App across organizations
+
+Organizations A and B can install the [same public GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/making-a-github-app-public-or-private) on selected private repositories. Public visibility applies to App registration. Each installation has its own permissions and repository selection.
+
+Suppose both organizations have a private `harbor-disaster-recovery` repository and a journey called `restore-db`. When A starts its journey, the service must verify A's job identity, resolve the installation from trusted owner and repository IDs, and check current membership, consent and scope. Only then may it request an [installation token](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation) for A's permitted repositories and operations. A caller-supplied installation ID, shared workflow, matching alias or membership in both organizations cannot select B.
+
+If a drill involves both organizations, require a separately authorized job in each, with its own approval, installation, provider trust and evidence boundary. Never relay tokens, private source or customer data between them. Deny missing or conflicting bindings before issuing a token or reading a repository. Test that removing A's installation stops new access for A while B remains isolated and operational.
+
 ### Conditions for a privileged job
 
 1. Grant `id-token: write` only to a dedicated job that needs the exchange. Keep offline checks credential-free. Protect workflow edits with independent review. Pin every action and never run untrusted source, pull request code or generated scripts in the credentialed job. Use isolated, disposable runners for private access.

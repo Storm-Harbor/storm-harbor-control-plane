@@ -265,7 +265,7 @@ disaster-recovery/
 - [ ] Resolve effective organization/project scope through authenticated installation identity plus authoritative membership/policy; YAML is never the authority.
 - [ ] Separate installation tokens, `GITHUB_TOKEN`, workflow OIDC identity, human approval and provider/vault authorization.
 - [ ] Connect the [selected repository check](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/66) to verified GitHub App identity and a current private binding authority. Prove removal, revocation, conflicting scope and commit denial before any repository read in an isolated installation.
-- [ ] Test one actor across two organizations/projects, colliding aliases, concurrent context switches and revoked access with no foreign data or effects.
+- [ ] Test [one shared App in two organizations](architecture/github-execution.md#one-app-across-organizations) with a common actor, identical journey aliases and concurrent context switches. Require independent installations, approvals, jobs and grants. Reject a substituted installation ID before any read and prove that revoking one installation leaves the other isolated.
 - [ ] Document actual installation/onboarding steps only when the App endpoint and operational ownership exist.
 
 **Exit:** a selected private repository triggers only its authorized, auditable work; uninstall/revocation prevents new access. There is no mandatory corporate identity service.
