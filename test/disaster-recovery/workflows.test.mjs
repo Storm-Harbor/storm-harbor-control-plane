@@ -22,11 +22,22 @@ test('Go CLI build stays credential-free, read-only and pinned independently of 
   assert.doesNotMatch(content, /\$\{\{\s*secrets\./);
   assert.doesNotMatch(content, /\b(?:gcloud|terraform\s+apply|kubectl\s+apply)\b/);
   assert.doesNotMatch(content, /node scripts\/simulate-(?:recovery|ai-provider)\.mjs/);
-  assert.match(content, /go-version-file: \.go-version/);
-  assert.equal((await readFile(new URL('../../.go-version', import.meta.url), 'utf8')).trim(), '1.26.11');
   const uses = [...content.matchAll(/uses:\s*([^\s#]+)/g)].map((match) => match[1]);
   assert.ok(uses.length > 0);
   for (const action of uses) assert.match(action, /^[\w.-]+\/[\w./-]+@[a-f0-9]{40}$/);
+});
+
+test('native checks and release builds use the reviewed Go toolchain', async () => {
+  const version = (await readFile(new URL('../../.go-version', import.meta.url), 'utf8')).trim();
+  assert.equal(version, '1.26.12');
+  const module = await readFile(new URL('../../go.mod', import.meta.url), 'utf8');
+  assert.equal(module.match(/^toolchain go(\S+)$/m)?.[1], version);
+  for (const name of ['go-cli.yml', 'release-cli.yml']) {
+    const workflow = await readFile(new URL(name, workflowsDirectory), 'utf8');
+    assert.match(workflow, /^ +go-version-file: \.go-version$/m);
+    assert.doesNotMatch(workflow, /^ +go-version:/m);
+    assert.match(workflow, /^ +GOTOOLCHAIN: local$/m);
+  }
 });
 
 test('CLI release is manual, source-qualified and separated from ordinary build permissions', async () => {

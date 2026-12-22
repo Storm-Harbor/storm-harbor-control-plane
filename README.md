@@ -109,7 +109,7 @@ node scripts/simulate-recovery.mjs
 
 ## Offline Go CLI alpha
 
-Download the immutable [Storm CLI v0.1.0-alpha.2](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.2) for Linux amd64, macOS arm64 or Windows amd64. [Verify the package](docs/operations/releases.md#verify-before-use) before running it. To build from source instead, use Go 1.26.11.
+Download the immutable [Storm CLI v0.1.0-alpha.2](https://github.com/Storm-Harbor/storm-harbor-control-plane/releases/tag/v0.1.0-alpha.2) for Linux amd64, macOS arm64 or Windows amd64. [Verify the package](docs/operations/releases.md#verify-before-use) before running it. To build from source instead, use Go 1.26.12.
 
 ```sh
 go build -trimpath -o storm ./cmd/storm

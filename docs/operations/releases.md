@@ -135,7 +135,7 @@ Harbor Lens keeps its private Google Artifact Registry. Customer code, configura
 
 ### Build the local candidate
 
-Complete [Verify before use](#verify-before-use) in an empty working directory on Linux amd64. Keep that shell, the verified release directory and the original `VERSION` and `SOURCE_REVISION` values. Point `CONTROL_PLANE` at the absolute path of a reviewed control plane checkout. The build context must contain only the extracted release. The Dockerfile uses a numeric user and copies the binary, manifest, build information and license files into an empty image.
+Complete [Verify before use](#verify-before-use) in an empty working directory on Linux amd64. Keep that shell, the verified release directory and the original `VERSION` and `SOURCE_REVISION` values. Point `CONTROL_PLANE` at the absolute path of a reviewed control plane checkout. Use a fresh build directory for each candidate. The Dockerfile uses a numeric user and copies the nine release files into an empty image.
 
 ```bash
 set -euo pipefail
@@ -150,9 +150,31 @@ jq -e --arg v "$VERSION" --arg s "$SOURCE_REVISION" '
   cd "$payload"
   jq -r '.files[] | "\(.sha256)  \(.path)"' build-manifest.json | sha256sum -c -
 )
-docker build --network=none --platform=linux/amd64 \
-  --build-arg VERSION="$VERSION" --build-arg SOURCE_REVISION="$SOURCE_REVISION" \
-  --file "$CONTROL_PLANE/packaging/cli/Dockerfile" --tag "$image" "$payload"
+(
+  context=$(mktemp -d)
+  trap 'rm -rf -- "$context"' EXIT
+  mkdir "$context/licenses"
+  cp "$payload"/{storm,LICENSE,build-info.txt,build-manifest.json} "$context/"
+  cp "$payload"/licenses/*.txt "$context/licenses/"
+  docker build --network=none --no-cache --platform=linux/amd64 \
+    --build-arg VERSION="$VERSION" --build-arg SOURCE_REVISION="$SOURCE_REVISION" \
+    --file "$CONTROL_PLANE/packaging/cli/Dockerfile" --tag "$image" "$context"
+)
+```
+
+Verify the image before running it. A correct version response alone cannot detect an old manifest beside a new binary. Reject the candidate on any mismatch. The following check streams each file from a stopped container and compares it with the verified release.
+
+```bash
+(
+  set -euo pipefail
+  container=$(docker create --pull=never --network=none --read-only "$image" version)
+  trap 'docker rm "$container" >/dev/null' EXIT
+  docker cp "$container:/usr/local/bin/storm" - | tar -xOf - | cmp "$payload/storm" -
+  cd "$payload"
+  for file in build-manifest.json build-info.txt LICENSE licenses/*.txt; do
+    docker cp "$container:/usr/share/doc/storm/$file" - | tar -xOf - | cmp "$file" -
+  done
+)
 ```
 
 ### Test offline
@@ -180,6 +202,8 @@ printf '%s\n' "$rejection" | jq -e '.error.code == "SCOPE_MISMATCH"'
 ```
 
 ### Before public distribution
+
+The v0.1.0-alpha.2 binary was built with Go 1.26.11. Updating the source toolchain leaves that binary unchanged. For the first public image, use a new verified release built with the reviewed Go patch. Check the binary's embedded Go version against the manifest and repeat the image scan on the exact candidate.
 
 1. Qualify the exact protected `master` packaging commit and the immutable binary release independently. Keep the source revision in the OCI labels and the packaging revision in the image provenance. Inspect all layers, verify the binary and notices against the release, generate an SBOM and review vulnerability findings.
 2. Use a separate, owner-approved release job with narrowly scoped package write permission. Keep pull requests and ordinary builds read-only. Refuse an existing version tag. Record the registry digest and verify the attestation against the expected repository, workflow and revision.
