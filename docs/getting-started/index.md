@@ -8,6 +8,8 @@ The accepted [assisted onboarding](assisted-onboarding.md) combines authorized G
 
 ## What you can use today
 
+Allow 45–60 minutes for a [first guided exercise](guided-exercise.md). The service owner evaluates a failed recovery point and decides whether to retest using synthetic data.
+
 See [Exercises, governance and incident recovery](../architecture/editions-and-governance.md) to choose between one private repository and separate departmental repositories. The free edition covers exercise preparation, rehearsal and review. Live incident support and execution are commercial capabilities under development.
 
 | Capability | Availability |

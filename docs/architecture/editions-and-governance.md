@@ -56,7 +56,7 @@ A synthetic webshop needs at least 80 successful test checkouts per minute, with
 | At 09:24 the service sustains the required rate and passes reconciliation. | The 24-minute recovery time meets the recovery time objective (RTO). |
 | The team confirms safe cleanup. | Record cleanup separately. The exercise still misses its data objective. |
 
-Open a corrective action with an owner, deadline and retest. Keep the failed result and link the later evidence. If the recovery point cannot be verified, report it as unknown. A tabletop discussion cannot establish measured RTO or RPO.
+Open a corrective action with an owner, deadline and retest. Keep the failed result and link the later evidence. If the recovery point cannot be verified, report it as unknown. Follow the [worked RTA and RPA example](../SPECS-RECOVERY-METRICS.md#one-run) or run a [guided tabletop](../getting-started/guided-exercise.md). A discussion cannot prove actual recovery capability.
 
 ## Continuity practices behind the split
 

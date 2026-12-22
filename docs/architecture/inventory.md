@@ -99,7 +99,7 @@ The score helps with prioritization but must never hide binary controls.
 | Reproducibility | sources and modules are resolved to immutable revisions |
 | Access | recovery identity and permissions are validated |
 | Test recency | latest exercise falls within the defined cadence |
-| Performance | measured RTO/RPO are within the objective |
+| Performance | [RTA and RPA](../SPECS-RECOVERY-METRICS.md) meet RTO and RPO |
 | Evidence | bundle is intact, signed, and retained |
 
 Example presentation: `Readiness 84/100 — BLOCKED`, because a single mandatory gate (`database recovery point integrity`) is red. The score does not turn a block into approval.

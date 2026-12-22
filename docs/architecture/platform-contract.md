@@ -42,7 +42,7 @@ The versioned YAML contract drives both CLI and guided UI. The UI edits and expl
 6. Build a dependency-ordered plan and exercise it in an isolated target.
 7. Obtain an authenticated human decision approving the exact plan digest, target, action scope and expiration. Changed material inputs, expiry or revocation require a new human decision.
 8. Reconcile recovery phases with bounded retries, health gates and cancellation.
-9. Verify service behavior and measured RTO/RPO, retain evidence, then continue discovery.
+9. Verify service behavior and [RTA/RPA against RTO/RPO](../SPECS-RECOVERY-METRICS.md), retain evidence, then continue discovery.
 
 Configuration describes intent; status records observation. Reconciliation must be idempotent and may not repeat an external mutation merely because a status write failed. Credentials are never embedded in YAML. Configuration grants no permission by itself.
 

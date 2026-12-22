@@ -13,7 +13,9 @@ The [free edition](../architecture/editions-and-governance.md) covers the exerci
 | Run details | Ordered phase attempts, approvals, durations, validations, cancellation/failure and cleanup outcomes |
 | Gap analysis | Requirement, finding, severity, owner, remediation reference and evidence required for closure |
 | Recovery diagram | Reviewed dependencies and journey order, with observed phase outcomes for the selected run |
-| Trends | Comparable measured RTO/RPO, recurring findings and changes between accepted snapshots |
+| Trends | Compare RTA/RPA with RTO/RPO, show supported RTC/RPC history, recurring findings and changes between accepted snapshots |
+
+Use the [measurement rules](../SPECS-RECOVERY-METRICS.md) for evidence quality, time boundaries and unknown results. Keep synthetic and measured runs separate.
 
 Keep exercises and retained restores visibly distinct. A successful workflow or technical health probe is not proof of business recovery. Missing or stale evidence is shown explicitly. Trend calculations must not silently discard failures, change measurement definitions or combine incomparable scenarios.
 

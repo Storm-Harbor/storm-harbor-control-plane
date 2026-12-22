@@ -99,7 +99,7 @@ flowchart LR
 | follow assets from inventory to dependency graph | [Inventory and dependencies](architecture/inventory.md) |
 | understand Kubernetes recovery orchestration | [CRDs and Operator](kubernetes/crds-and-operator.md) |
 | inspect safe recovery exercises | [Simulation pipelines](operations/pipelines.md) |
-| measure RTO, RPO, and evidence | [Recovery evidence](operations/evidence.md) |
+| compare targets and actuals | [Recovery metrics](SPECS-RECOVERY-METRICS.md) and [evidence](operations/evidence.md) |
 
 ## Platform direction
 

@@ -79,7 +79,7 @@ Inspired by [Stripe sandboxes](https://docs.stripe.com/sandboxes), isolation cov
 
 ## Views and private data
 
-The intended views cover authorized Harbor inventory, cloud/Kubernetes/databases, desired/managed/observed state, Terraform ownership/drift, freshness and unknown states, accessible topology, YAML journeys, target environment/region, exercise versus restore, create versus reuse, phase outcomes, cancellation, gaps and history. Actual measured RTO/RPO must remain distinct from targets and simulations.
+The intended views cover authorized Harbor inventory, cloud/Kubernetes/databases, desired/managed/observed state, Terraform ownership/drift, freshness and unknown states, accessible topology, YAML journeys, target environment/region, exercise versus restore, create versus reuse, phase outcomes, cancellation, gaps and history. Verified RTA/RPA must remain distinct from targets and simulations.
 
 Optional opt-in AI agents keep the same permitted repositories, data policy and proposal review gates. Agent selection never grants authority or introduces a shared knowledge corpus.
 
@@ -133,6 +133,8 @@ Revised estimate after frontend, identity and hosting refinements: specification
 
 ### L3 — Read-only observation
 
+- [ ] Show the [recovery metrics](SPECS-RECOVERY-METRICS.md) with scope, evidence age and verdict. Distinguish MBCO and MTPD from service and data goals. Compare RTA/RPA with RTO/RPO and TTA with TTO. Preserve separate exercise attempts, failed checks and unknowns.
+- [ ] Show RTC/RPC with comparable observations and denominators. For authorized incident history, define the window and populations for MTTD, MTTA, MTTR and MTBF. Keep simulations out of operational trends.
 - [ ] Implement scoped Go connection/collector ports and initial adapters.
 - [ ] Add customer-controlled workload identity, endpoint/egress policy and collection budgets.
 - [ ] Handle denied, stale and partial sources, timeout/cancellation and bounded retries without inventing healthy metrics.
