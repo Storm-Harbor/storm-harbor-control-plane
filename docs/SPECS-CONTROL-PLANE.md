@@ -435,6 +435,7 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 - [ ] Establish narrow bootstrap trust before target creation without workload self-elevation; freeze provider/version inputs.
 - [ ] Where Terraform/HCP owns resources, use its reviewed VCS/plan/apply path and a dedicated recovery root/workspace/state binding. Do not redirect production state or imperatively modify those same managed resources.
 - [ ] Qualify generated HCL against the supported, pinned modules and the isolated exercise workspace. Approve the exact Terraform plan, target and execution limits before apply. Keep Terraform state, sensitive plan contents and credentials in the adopter's protected systems.
+- [ ] Publish a [catalog of reusable exercise modules and tests](getting-started/assisted-onboarding.md#reusable-modules-and-tests). Record immutable revisions, compatible providers, inputs, outputs, required permissions and cleanup rules. Test the same module against two independent journeys and reject version drift, shared state and production bindings before provisioning.
 - [ ] For a different infrastructure executor, declare one explicit owner per resource. Terraform/HCP is an integration choice, not a mandatory product dependency.
 - [ ] Compare actual target identity with protected sources, verify compatibility, enforce hard action/cost ceilings and record durable run ownership.
 - [ ] Poll/reconcile creation safely, handle partial failure and verify readiness before restore. Do not treat budget alerts as a spending limit.
@@ -446,6 +447,7 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 
 **Outcome:** the initial adopter can execute and verify a recovery rehearsal without modifying protected production resources.
 
+- [ ] Run the same versioned test suite against two isolated targets with different objectives. Verify a successful restore, a stale backup, missed objectives, cancellation and cleanup. Keep mock-plan results separate from observed exercise outcomes.
 - [ ] Verify the [business service objective](architecture/editions-and-governance.md#an-exercise-that-measures-the-business-outcome), impact tolerance, minimum acceptable service, RTO, RPO and critical dependencies. Record each result separately, assign gaps and retain evidence of a retest.
 - [ ] Prove that changing a mode, address, plugin, resumed job or generated caller cannot turn a drill into a retained restore, live DNS change or production traffic switch. Deny before any effect and repeat after interruptions.
 
