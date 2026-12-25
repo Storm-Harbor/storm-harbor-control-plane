@@ -16,6 +16,14 @@ The released CLI validates configurations offline. The current simulations and L
 
 The commercial offering separates **managed governance** from **operational recovery**. Buying governance alone must convey no incident authority. A trial is planned. The proposed trial uses synthetic exercises in isolated targets and cannot authorize live operations. Pricing, packaging and trial duration remain open.
 
+### Monthly allowance for managed exercises
+
+The planned managed service includes **1,000 free DR exercise minutes per organization per month**. All departments, projects, journeys and recovery repositories in that organization share the same allowance. Using more minutes in the same month requires a paid plan. The free allowance renews monthly.
+
+For example, Marketing uses 600 minutes and Finance uses 350. Webshop can use the remaining 50 minutes for free. Creating another recovery repository adds no minutes. Once the organization reaches 1,000 minutes, it can wait until renewal or choose a paid plan to continue using the managed service.
+
+This allowance does not limit self-hosted open-source exercises, offline CLI validation or local simulations. It is separate from the proposed governance trial. Neither free minutes nor a paid exercise plan grant permission to recover a live environment.
+
 ### The boundary is the actual effect
 
 Restoring synthetic orders into a disposable database to verify a checkout flow is an exercise. Restoring customer orders to a retained system during an outage is commercial recovery, even before a traffic switch. A drill that writes to a live endpoint or changes production DNS must be refused by the exercise executor, even if its YAML says `exercise`.

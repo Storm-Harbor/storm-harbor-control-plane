@@ -30,6 +30,8 @@ The [22 December 2026 decision](architecture/editions-and-governance.md) applies
 
 Managed corporate governance and real incident assistance and execution have separate commercial responsibilities. Their implementations, tests, workflows, packaging and releases must remain private. Stage 11 is entirely commercial. Stages 04A, 05–10 and 12–16 follow the purpose of each operation. Public code may support isolated exercises, never a real incident. A trial requires its own access policy. No runtime capability is delivered by this decision.
 
+The [25 December 2026 allowance decision](architecture/editions-and-governance.md#monthly-allowance-for-managed-exercises) gives each organization **1,000 free managed DR exercise minutes per month**, shared across departments, projects, journeys and repositories. More managed minutes in that month require a paid plan. Self-hosted open-source exercises remain independent. Metering and billing are planned.
+
 ### Business continuity references
 
 - [BCI Good Practice Guidelines, Edition 7.0](https://www.thebci.org/certification-training/good-practice-guidelines.html) for business continuity practice. The publisher provides access to the full edition and a free Lite edition.
@@ -585,6 +587,7 @@ This is an independent track. Sponsorship never grants product authorization, pr
 ## 5. Cross-cutting gates for every executable delivery
 
 - [ ] Build and test the public exercise distribution without private modules, credentials or subscriptions. Inspect CLI commands, OCI layers, dependency lists, generated callers and browser assets for proprietary implementation or incident execution paths. Test private builds and entitlements in their owning repositories.
+- [ ] Before enabling managed exercises, verify the monthly organization allowance at 999, 1,000 and 1,001 minutes. Test concurrent runs across repositories, retry accounting, isolation between organizations and monthly renewal. Define the time boundary, rounding and handling of interrupted runs. Protect cleanup and evidence when the allowance runs out. Keep operational recovery authorization separate.
 - [ ] Define trial scope, expiry, cancellation and safe cleanup before activation. Keep trial credentials, evidence and isolated targets separate from live recovery. Do not equate payment, trial status or sponsorship with authorization.
 
 Before enabling an operation, its owning issue must prove the applicable items below. They apply to retries, background work, callbacks, caches and extensions as well as initial requests.
