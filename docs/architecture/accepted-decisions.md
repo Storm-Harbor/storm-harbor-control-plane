@@ -1,10 +1,11 @@
 # Accepted execution and recovery decisions
 
-The product owner accepted these decisions during the November 2026 design conversation. This record preserves that authorization; no additional strategy review is required to prepare implementation. Repository PRs still follow the [manual merge process](https://github.com/Storm-Harbor/.github/blob/main/specs/SPECS-DELIVERY.md). Acceptance of a design is not evidence that its runtime exists.
+The product owner accepted the initial design in November 2026. Dated decisions below refine that scope. Repository PRs follow the [manual merge process](https://github.com/Storm-Harbor/.github/blob/master/specs/SPECS-DELIVERY.md). Each runtime still needs separate implementation and acceptance.
 
 | Decision | Rationale and consequence |
 | --- | --- |
-| GitHub App + private central configuration repository | Reuse reviewed GitHub desired state and selected repository access without making customer projects public |
+| GitHub App and private configuration repositories | Use one installation with selected repositories and independent authorization for each project and journey. |
+| [Exercise-only open source and federated repositories](editions-and-governance.md) (2026-12-22) | One or many customer-owned private repositories can use common exercise controls. Managed corporate governance and real incident assistance and execution belong in private commercial repositories. Security and human approval apply to every edition. |
 | [Mandatory workload identity](github-execution.md#mandatory-workload-identity) (2026-12-22) | Each organization installs the shared App on selected repositories. Privileged Actions jobs must use OIDC. Customer-owned private Apps are optional and require native federation for workflow authentication. Human approval and tenant authorization remain independent. |
 | Bounded Go executors in hosted or self-hosted runners | Start without requiring a permanent recovery agent; private execution remains a customer choice |
 | Federated domain authority | GitHub declares intent; providers, state backends, backups, vaults and evidence retain their authoritative data |

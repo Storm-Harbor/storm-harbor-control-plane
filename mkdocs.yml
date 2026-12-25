@@ -59,11 +59,14 @@ nav:
       - Assisted onboarding: getting-started/assisted-onboarding.md
       - YAML structure: getting-started/yaml.md
       - Offline Go CLI: getting-started/offline-cli.md
+      - First guided exercise: getting-started/guided-exercise.md
       - Policies and journey: getting-started/policies-and-journey.md
       - GCP targets: getting-started/gcp-targets.md
   - Plan and checklists: SPECS-CONTROL-PLANE.md
+  - Recovery metrics: SPECS-RECOVERY-METRICS.md
   - Harbor Lens plan: SPECS-HARBOR-LENS.md
   - Architecture:
+      - Exercises and commercial boundaries: architecture/editions-and-governance.md
       - Platform contract: architecture/platform-contract.md
       - Engineering standards: architecture/engineering-standards.md
       - Resource extensibility: architecture/extensibility.md

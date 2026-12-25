@@ -1,16 +1,18 @@
 # Storm Harbor Technical Documentation
 
+The [open-source edition](docs/architecture/editions-and-governance.md) focuses on preparing, running and improving isolated DR exercises. Shared exercise policies and departmental repositories are part of that design. Managed corporate governance and real incident assistance and execution belong to separate private commercial implementations. The released CLI currently validates configuration offline.
+
 [![DR simulation](https://github.com/Storm-Harbor/storm-harbor-control-plane/actions/workflows/disaster-recovery-simulation.yml/badge.svg)](https://github.com/Storm-Harbor/storm-harbor-control-plane/actions/workflows/disaster-recovery-simulation.yml)
 [![Documentation](https://img.shields.io/badge/docs-MkDocs-526CFE)](docs/index.md)
 [![Status](https://img.shields.io/badge/status-safe%20simulation-0B7285)](#project-status)
 
-This repository is the **primary Storm Harbor core owner**, including the offline Go CLI, future GitHub App, discovery/orchestration/adapters, technical documentation, configuration contracts and safe simulations. Storm Harbor is an organization-independent, declarative recovery control plane designed for private projects and multicloud environments spanning AWS, Azure, DigitalOcean, Oracle Cloud and Google Cloud through versioned adapters.
+This repository owns the **open-source exercise core**, including the offline Go CLI, future GitHub App, discovery/orchestration/adapters, technical documentation, configuration contracts and safe simulations. Storm Harbor is an organization-independent, declarative recovery control plane designed for private projects and multicloud environments spanning AWS, Azure, DigitalOcean, Oracle Cloud and Google Cloud through versioned adapters.
 
 The [platform contract](docs/architecture/platform-contract.md) defines YAML journeys, Go 1.26.x components, extensible resources/controllers and human-directed AI. **The immutable offline CLI alpha validates configuration; it does not execute recovery.** Legacy Node simulations remain synthetic. Live App, discovery, cloud/vault, Maya and recovery integrations are under construction.
 
 [Assisted onboarding](docs/getting-started/assisted-onboarding.md) combines selected Git declarations and explicitly authorized read-only infrastructure discovery to propose manifests, journeys and tests. Maya is the default AI and remains proprietary/closed source, outside Storm Harbor's open-source distribution; customers can choose a conforming alternative or disable AI. A human always decides. Sensitive data and credentials never enter Maya; data admission happens before the AI boundary, including local models.
 
-The product website stays in `storm-harbor-app`. Core Go implementation belongs here. **[Harbor Lens](https://github.com/Storm-Harbor/harbor-lens)** is our separate operational frontend, beginning with a synthetic sandbox. See its [plan and checklist](docs/SPECS-HARBOR-LENS.md); live connections and operations require published core contracts.
+The product website stays in `storm-harbor-app`. The public Go exercise implementation belongs here. **[Harbor Lens](https://github.com/Storm-Harbor/harbor-lens)** is our separate operational frontend, beginning with a synthetic sandbox. See its [plan and checklist](docs/SPECS-HARBOR-LENS.md); live connections and operations require published core contracts.
 
 The product applies a **Federated Source of Truth (FSoT)**: each system remains authoritative in its domain, while the control plane discovers, normalizes, correlates, and reconciles those sources into a unified view of readiness, RTO, RPO, plans, runs, and evidence.
 

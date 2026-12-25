@@ -1,5 +1,7 @@
 # Platform contract
 
+This contract describes the wider product. The [edition boundary](editions-and-governance.md) limits the public implementation to exercises. Operational recovery assistance and execution require separate private implementations. Describing a restore target in a shared contract does not authorize an operator or enable incident execution.
+
 This is the accepted product direction. The repository currently contains documentation, a GCP-specific configuration example and safe Node.js simulations. It does not yet implement the Go runtime, multicloud adapters, extension registry or Kubernetes CRDs described here.
 
 The first provider-neutral Go configuration producer is published as immutable [v0.1.0-alpha.1](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/releases/tag/v0.1.0-alpha.1), with evidence in [storm-lib-recovery-contracts #1](https://github.com/Storm-Harbor/storm-lib-recovery-contracts/issues/1). It validates intent offline; App/executor integration and recovery remain planned. Follow [Getting Started](../getting-started/index.md), the [full plan/checklists](../SPECS-CONTROL-PLANE.md), [GitHub execution](github-execution.md), [external secrets](external-secrets.md) and the [accepted decisions](accepted-decisions.md).
@@ -40,7 +42,7 @@ The versioned YAML contract drives both CLI and guided UI. The UI edits and expl
 6. Build a dependency-ordered plan and exercise it in an isolated target.
 7. Obtain an authenticated human decision approving the exact plan digest, target, action scope and expiration. Changed material inputs, expiry or revocation require a new human decision.
 8. Reconcile recovery phases with bounded retries, health gates and cancellation.
-9. Verify service behavior and measured RTO/RPO, retain evidence, then continue discovery.
+9. Verify service behavior and [RTA/RPA against RTO/RPO](../SPECS-RECOVERY-METRICS.md), retain evidence, then continue discovery.
 
 Configuration describes intent; status records observation. Reconciliation must be idempotent and may not repeat an external mutation merely because a status write failed. Credentials are never embedded in YAML. Configuration grants no permission by itself.
 
@@ -62,7 +64,7 @@ Human interaction and validation always remain part of the assisted journey. A h
 
 Maya's integration remains under development. Storm Harbor owns the provider-neutral AI port, product scope, approval, orchestration and evidence; Maya's independent owner supplies its versioned capability and reuses the existing Storm Harbor context. Neither its private implementation nor an internal identity service is a prerequisite for other adopters. Deterministic recovery and an already approved frozen plan must operate when AI is disabled or unavailable. See the [AI tasks, human-decision gates and ownership](ai-providers.md).
 
-Storm Harbor is open source; Maya is proprietary and closed source. Its code remains outside the open-source distribution. The integration uses an authorized versioned API/contract, with separate access/entitlement/license terms and reviewed adapter distribution rights. The Storm Harbor license does not relicense Maya code or grant access to its implementation.
+The exercise core is open source. Maya is proprietary and closed source. Its code remains outside the open-source distribution. The integration uses an authorized versioned API/contract, with separate access/entitlement/license terms and reviewed adapter distribution rights. The Storm Harbor license does not relicense Maya code or grant access to its implementation.
 
 ## Custom resources and controllers
 

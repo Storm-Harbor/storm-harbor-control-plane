@@ -2,6 +2,8 @@
 
 **Accepted design; not implemented yet.** Each customer-owned recovery repository may have its own central read-only dashboard, built from reviewed reporting inputs and published through an approved host. This is separate from the public Storm Harbor website and the future operational console. Follow [Stage 08A](../SPECS-CONTROL-PLANE.md#stage-08a-repository-dashboard-and-historical-reports) for implementation and acceptance gates.
 
+The [free edition](../architecture/editions-and-governance.md) covers the exercise history of an authorized repository. Cross-department reporting and actual incident views require separate private commercial components. Filter by current access before computing any totals or drawing dependencies.
+
 ## What the dashboard shows
 
 | View | Intended content |
@@ -11,7 +13,9 @@
 | Run details | Ordered phase attempts, approvals, durations, validations, cancellation/failure and cleanup outcomes |
 | Gap analysis | Requirement, finding, severity, owner, remediation reference and evidence required for closure |
 | Recovery diagram | Reviewed dependencies and journey order, with observed phase outcomes for the selected run |
-| Trends | Comparable measured RTO/RPO, recurring findings and changes between accepted snapshots |
+| Trends | Compare RTA/RPA with RTO/RPO, show supported RTC/RPC history, recurring findings and changes between accepted snapshots |
+
+Use the [measurement rules](../SPECS-RECOVERY-METRICS.md) for evidence quality, time boundaries and unknown results. Keep synthetic and measured runs separate.
 
 Keep exercises and retained restores visibly distinct. A successful workflow or technical health probe is not proof of business recovery. Missing or stale evidence is shown explicitly. Trend calculations must not silently discard failures, change measurement definitions or combine incomparable scenarios.
 

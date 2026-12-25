@@ -89,6 +89,20 @@ harbor-disaster-recovery/
 
 The pilot supports offline validation of the released configuration schema. Authenticated discovery, template rendering, generated callers and end-to-end exercises require their own qualification. The [AI architecture](../architecture/ai-providers.md#learning-from-exercises) defines how a separately approved generic lesson can inform later proposals.
 
+### Reusable modules and tests
+
+**Planned capability.** Storm Harbor will maintain a catalog of exercise modules and test suites. An adopter can also approve an existing private module in place. The App will propose pinned references and the minimum inputs for each journey. Reviewers can see which versions, permissions and targets the exercise will use before approving it.
+
+| Reusable component | What the journey supplies | What to verify |
+| --- | --- | --- |
+| Terraform module for an isolated database | Approved target alias, region, engine version, limits and expiry | A mock plan stays inside the approved scope and cannot attach production state. |
+| Restore and verification suite | Backup reference, synthetic record and recovery objectives | The restored service returns the expected record. Measure elapsed time and the age of the recovered data separately. |
+| Cleanup checks | Run identity and ownership evidence | Resources created by the run are removed. Pre-existing resources survive cancellation and cleanup. |
+
+For example, two projects can select the same PostgreSQL test suite. A synthetic recovery point eight minutes before the incident meets a 15-minute RPO and misses a five-minute RPO. Each project keeps its own workspace, state, access grants, evidence and human decision. A mock plan proves neither outcome.
+
+The control plane owns the shared test logic and workflows. Application teams define business expectations. Keep private implementations at their source and store only approved references and generated journey configuration in the DR repository. A module or test revision change requires a new plan and human approval. Public exercise components cannot switch live traffic or start operational recovery.
+
 ## Incremental delivery and acceptance
 
 1. **Bounded contracts:** scoped collection requests, immutable Git references, limits and provenance/observation/gap records. The initial Go producer validates structure only; it does not authenticate consent, classify content or call a provider.

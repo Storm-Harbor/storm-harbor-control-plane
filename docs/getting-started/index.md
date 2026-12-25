@@ -8,6 +8,10 @@ The accepted [assisted onboarding](assisted-onboarding.md) combines authorized G
 
 ## What you can use today
 
+Allow 45–60 minutes for a [first guided exercise](guided-exercise.md). The service owner evaluates a failed recovery point and decides whether to retest using synthetic data.
+
+See [Exercises, governance and incident recovery](../architecture/editions-and-governance.md) to choose between one private repository and separate departmental repositories. The free edition covers exercise preparation, rehearsal and review. Live incident support and execution are commercial capabilities under development.
+
 | Capability | Availability |
 | --- | --- |
 | Public website and English documentation | Published |
@@ -24,7 +28,7 @@ The [Journey #3](https://github.com/Storm-Harbor/storm-harbor-control-plane/issu
 ## Follow the adoption journey
 
 1. **Choose your boundary.** Identify the organization and project authorized to manage recovery. These product identifiers are separate from a cloud project, account, subscription or region.
-2. **Prepare a private central repository.** Keep recovery configurations and reviewed policies there. Reference only explicitly authorized application/infrastructure repositories. They stay in the customer's organization.
+2. **Choose private recovery repositories.** Use one for a shared audience, or one per department if read access differs. Keep reviewed declarations and policies there. Reference only explicitly authorized application and infrastructure repositories.
 3. **Describe a safe target.** Start with an exercise. Choose a new target or an existing isolated sandbox and a logical placement alias. Set an expiry and restrict cleanup to resources proven to belong to the run.
 4. **Prepare external bindings.** Keep credentials, sensitive provider identifiers and vault paths in customer-controlled systems. YAML uses scoped aliases only. Decide whether execution must stay on an isolated private runner.
 5. **Review the declaration.** Use the [YAML guide](yaml.md), [policy and journey guide](policies-and-journey.md) and [GCP walkthrough](gcp-targets.md). The Go producer validates structure and scope; future adapters must validate actual identities and capabilities too.
