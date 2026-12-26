@@ -4,9 +4,9 @@ Owning delivery: [#39](https://github.com/Storm-Harbor/storm-harbor-control-plan
 
 ## Available source behavior
 
-The internal contract version is `discovery.stormharbor.io/v1alpha1`. `Request.Validate(expectedScope)` validates bounded read-only intent against an independently supplied local expected scope. `Snapshot.Validate(request, expectedScope, now)` validates correlated source/evidence references, collection timestamps/freshness, reported bounds and explicit incomplete-source gaps. The package reuses immutable `recovery.Scope` from the existing `storm-lib-recovery-contracts v0.1.0-alpha.1`; no module version, published configuration schema or CLI command changes.
+The internal contract version is `discovery.stormharbor.io/v1alpha1`. `Request.Validate(expectedScope)` validates bounded read-only intent against an independently supplied local expected scope. `Snapshot.Validate(request, expectedScope, now)` validates correlated source/evidence references, collection timestamps/freshness, reported bounds and explicit incomplete-source gaps. The package reuses `recovery.Scope` from the pinned `storm-lib-recovery-contracts v0.1.0-alpha.2` module.
 
-These are transport-neutral Go records, not new accepted YAML resources, an OpenAPI endpoint, a public SDK or the wire format of Maya. The internal package is not imported by the CLI. There are no provider, credential, network, filesystem, model, persistence or execution adapters. Declaring a `git`, `cloud` or `kubernetes` source kind does not implement its connector.
+These transport-neutral Go records remain internal. The CLI does not import this package. The [PostgreSQL adapter](postgres/README.md) implements project membership. Declaring a `git`, `cloud` or `kubernetes` source kind does not implement its connector.
 
 | Record | Semantics |
 | --- | --- |
@@ -36,6 +36,17 @@ The collector must enforce actual bytes/resources/time before and between reads.
 Delivery [#45](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/45) adds the internal `CollectionAuthorization` entry point. The inbound adapter supplies the verified human's canonical actor reference and a selected organization/project pair. The entry point validates the discovery request against that pair and checks current membership and discovery policy before the consent lookup. The authority must return the exact actor, organization and project, including active membership and explicit discovery permission.
 
 Each attempt reads a current decision. A removed permission, revoked membership, foreign response, cancellation or unavailable authority stops the attempt before consent. The membership port requires an authoritative implementation that observes expiration and revocation. These source-level checks use synthetic fixtures. Identity verification, the production membership store and enforcement between collection reads require their own wiring and acceptance.
+
+### Selected GitHub repository and revision
+
+For GitHub sources use `NewGitHubAuthorization(collection, access).Check(ctx, principal, request, target)` from [#66](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/66). The composition root supplies trusted membership, consent and repository authorities. Generic collection checks alone cannot authorize a GitHub read.
+
+1. An authenticated inbound adapter supplies the verified principal and target separately from the request. Map a configured host to a stable local key. Use positive App, installation, owner and repository IDs. Display names, repository URLs and branch labels cannot identify the target.
+2. Select exactly one Git source by alias and full nonzero commit. Verify membership and the complete approved request before consulting the repository authority.
+3. Resolve the immutable private binding by principal, consent, policy and source. The lookup excludes the target IDs so the authority must derive them independently. A moved or reused alias requires new approval. Confirm the current installed App, explicit repository selection, contents read access and permission for that commit. The authority must reject suspended, removed, expired and revoked access, honor cancellation and enforce a bounded timeout.
+4. Compare the returned scope, source and all repository identifiers. Recheck both time windows after lookup. Each must still cover the entire collection duration. A denied or missing grant returns `COLLECTION_DENIED`. Unavailable access returns `GITHUB_ACCESS_UNAVAILABLE` without carrying upstream details.
+
+The decision covers one source at collection start. Recheck on retries. The live adapter must authenticate delivery, stop replay, enforce approved paths and reauthorize at each bounded read. No installation, repository fetch, token issuance or AI transfer occurs here.
 
 ### Human consent before collection
 

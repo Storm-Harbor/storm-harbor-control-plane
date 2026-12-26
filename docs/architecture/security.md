@@ -39,7 +39,7 @@ flowchart LR
 | --- | --- |
 | Tenant isolation | tenant ID in every key, policy, and query; tests against IDOR |
 | Authentication | configured identity adapter plus scoped source installations; short sessions; configurable identity provider |
-| Cloud access | provider-specific short-lived credentials and federation where supported; restricted audience, subject and action scope |
+| Cloud and vault access from Actions | [Mandatory job OIDC](github-execution.md#mandatory-workload-identity), either directly or through an approved broker. Deny missing trust. Restrict audience, subject, resource, action and lifetime. |
 | Authorization | product RBAC + policy by action/resource/environment |
 | Approval | requester/approver segregation and approval expiration |
 | Secrets | resource references only; redaction before logging/evidence |

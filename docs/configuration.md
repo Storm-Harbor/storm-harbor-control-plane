@@ -40,8 +40,8 @@ Model IDs are not secrets; credentials are resolved at runtime. Terraform state,
 | `DR_RUN_ID` | Correlation identifier supplied by the orchestrator | No |
 | `DR_LOG_LEVEL` | `error`, `warn`, `info` or `debug`; defaults to `info` | No |
 | `DR_DRY_RUN` | Forces non-mutating execution; must default to `true` | No |
-| `DR_GITHUB_TOKEN` | Short-lived GitHub App installation token | Yes |
-| `DR_ID_TOKEN` | Short-lived OIDC token when supplied by the runtime | Yes |
+
+Keep tokens out of caller configuration. The planned integration obtains short-lived installation tokens and [job-scoped OIDC credentials](architecture/github-execution.md#mandatory-workload-identity) at runtime. Never request `DR_GITHUB_TOKEN` or `DR_ID_TOKEN` as operator inputs. Keep credential material in the trusted adapter and out of child processes, YAML and logs.
 
 Do not create environment variables for every YAML field. Do not place GCP service-account JSON keys, IAM snapshots, encryption material or kubeconfigs in repository variables.
 

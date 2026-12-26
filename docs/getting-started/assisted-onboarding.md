@@ -15,7 +15,17 @@ This extends [Stage 04A and Stage 07](../SPECS-CONTROL-PLANE.md) under [Journey 
 
 The outcome is a reviewable starting journey, not a promise of complete automatic discovery. A Git-only onboarding remains useful and labels unobserved infrastructure unknown. Without eligible AI input, local deterministic collection and human/manual authoring remain available; there is no unapproved provider fallback.
 
+## How a selected repository is checked
+
+Imagine two projects that both use the alias `app-source`. They can even point to the same commit in two different repositories. Approval for the first project covers only its own repository. The second project needs its own approval.
+
+The internal [GitHub authorization check](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/66) verifies the actor's current project membership and the exact human-approved request. A separate authority must resolve the approved host, App, installation, owner, repository and commit. If the repository changes hands, the installation loses access or the consent window becomes too short, the check denies collection. Each attempt starts with a fresh decision.
+
+This behavior is tested with synthetic inputs. Connecting a live GitHub App still requires authenticated delivery, replay protection, current private bindings, path restrictions and a read-only collector. Keep installation details and credentials out of journey YAML.
+
 ## Temporary access and independent identities
+
+The planned default is to install the shared Storm Harbor App on selected repositories. Customers do not need to register an App. For cloud or vault discovery through GitHub Actions, the customer must configure [OIDC trust](../architecture/github-execution.md#mandatory-workload-identity) for a dedicated read-only job. If the provider cannot verify that identity, use an approved broker or leave the source unobserved. Never paste credentials into a journey. A customer-owned private App is optional and requires native OIDC when a workflow acts as the App.
 
 IAM defines permitted operations/resources. Workload identity authenticates the collector; a supported federation/token exchange supplies temporary credentials. Establish the initial trust and minimal roles through the customer's administrator and reviewed infrastructure owner. Generating bootstrap instructions does not apply them or grant permissions automatically.
 
@@ -78,6 +88,20 @@ harbor-disaster-recovery/
 - The **adopter** reviews the PR and confirms the target, bindings and test criteria. The execution workflow plans against an isolated target and dedicated Terraform state. A human approves the exact plan, target and execution limits before apply. State, sensitive plan contents, credentials and raw evidence stay in the adopter's protected systems. Keep logical references in Git and resolve private values in the authorized execution environment.
 
 The pilot supports offline validation of the released configuration schema. Authenticated discovery, template rendering, generated callers and end-to-end exercises require their own qualification. The [AI architecture](../architecture/ai-providers.md#learning-from-exercises) defines how a separately approved generic lesson can inform later proposals.
+
+### Reusable modules and tests
+
+**Planned capability.** Storm Harbor will maintain a catalog of exercise modules and test suites. An adopter can also approve an existing private module in place. The App will propose pinned references and the minimum inputs for each journey. Reviewers can see which versions, permissions and targets the exercise will use before approving it.
+
+| Reusable component | What the journey supplies | What to verify |
+| --- | --- | --- |
+| Terraform module for an isolated database | Approved target alias, region, engine version, limits and expiry | A mock plan stays inside the approved scope and cannot attach production state. |
+| Restore and verification suite | Backup reference, synthetic record and recovery objectives | The restored service returns the expected record. Measure elapsed time and the age of the recovered data separately. |
+| Cleanup checks | Run identity and ownership evidence | Resources created by the run are removed. Pre-existing resources survive cancellation and cleanup. |
+
+For example, two projects can select the same PostgreSQL test suite. A synthetic recovery point eight minutes before the incident meets a 15-minute RPO and misses a five-minute RPO. Each project keeps its own workspace, state, access grants, evidence and human decision. A mock plan proves neither outcome.
+
+The control plane owns the shared test logic and workflows. Application teams define business expectations. Keep private implementations at their source and store only approved references and generated journey configuration in the DR repository. A module or test revision change requires a new plan and human approval. Public exercise components cannot switch live traffic or start operational recovery.
 
 ## Incremental delivery and acceptance
 

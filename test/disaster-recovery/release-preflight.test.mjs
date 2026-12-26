@@ -80,3 +80,82 @@ for (const [name, fixture, allowed] of [
     }
   });
 }
+
+const docs = readFileSync(new URL('../../.github/workflows/documentation.yml', import.meta.url), 'utf8');
+const [build, deploy] = docs.split('\n  deploy:\n');
+
+test('Pages publication requires explicit dispatch and keeps write permissions in deploy', () => {
+  assert.match(build, /push:\n    branches: \[develop, master\]\n  pull_request:\n  workflow_dispatch:/);
+  assert.match(build, /publish:\n[^\n]+\n        type: boolean\n        default: false/);
+  assert.match(build, /id: qualify\n        if: github\.event_name == 'workflow_dispatch' && inputs\.publish\n/);
+  assert.match(build, /QUALIFIED_SHA: \$\{\{ vars\.PAGES_QUALIFIED_SHA \}\}/);
+  assert.doesNotMatch(build, /:\s*write\b/);
+  for (const action of ['configure-pages', 'upload-pages-artifact']) {
+    const step = build.split('uses: actions/' + action + '@')[1];
+    assert.match(step, /^[a-f0-9]{40}[^\n]*\n        if: steps\.qualify\.outcome == 'success'\n/);
+  }
+  assert.match(deploy, /github\.event_name == 'workflow_dispatch' && inputs\.publish &&/);
+  assert.match(deploy, /github\.ref == 'refs\/heads\/master' && github\.ref_protected &&/);
+  assert.match(deploy, /github\.run_attempt == '1' && vars\.PAGES_QUALIFIED_SHA == github\.sha\n    needs: build/);
+  assert.match(deploy, /pages: write\n      id-token: write/);
+  assert.match(deploy, /name: github-pages/);
+  assert.match(deploy, /branches\/master[\s\S]+uses: actions\/deploy-pages@[a-f0-9]{40}/);
+});
+
+// Exercise the actual workflow commands with a local, read-only stand-in for gh.
+function pagesCheck(job, step, payload, overrides = {}) {
+  const command = job.split('      - name: ' + step + '\n')[1].split('        run: |\n')[1]
+    .split('\n      - ')[0].replace(/^          /gm, '');
+  const path = job === build
+    ? 'actions/runs?head_sha=' + revision + '&event=push&branch=master&per_page=100'
+    : 'branches/master';
+  const stub = 'gh() { test "$1" = api && test "$2" = "$EXPECTED" && printf "%s\\n" "$PAYLOAD"; }\n';
+  const result = spawnSync('/bin/bash', ['-c', stub + command], {
+    encoding: 'utf8',
+    timeout: 5000,
+    env: {
+      PATH: process.env.PATH,
+      EXPECTED: 'repos/Storm-Harbor/storm-harbor-control-plane/' + path,
+      PAYLOAD: JSON.stringify(payload),
+      GITHUB_REPOSITORY: 'Storm-Harbor/storm-harbor-control-plane',
+      GITHUB_REF: 'refs/heads/master',
+      GITHUB_REF_PROTECTED: 'true',
+      GITHUB_RUN_ATTEMPT: '1',
+      GITHUB_SHA: revision,
+      QUALIFIED_SHA: revision,
+      ...overrides,
+    },
+  });
+  assert.ifError(result.error);
+  return result.status === 0;
+}
+
+test('Pages intake binds approval and the latest successful pushes to protected master', () => {
+  const runs = ['go-cli.yml', 'documentation.yml'].map(name => ({
+    path: '.github/workflows/' + name, head_sha: revision, head_branch: 'master',
+    event: 'push', run_number: 1, status: 'completed', conclusion: 'success',
+  }));
+  const accepted = (workflow_runs, env) => pagesCheck(build,
+    'Require accepted master and successful push checks', {workflow_runs}, env);
+  assert.ok(accepted(runs));
+  for (const overrides of [
+    {GITHUB_REF: 'refs/heads/develop'}, {GITHUB_REPOSITORY: 'other/fork'},
+    {GITHUB_REF_PROTECTED: 'false'}, {GITHUB_RUN_ATTEMPT: '2'},
+    {QUALIFIED_SHA: ''}, {QUALIFIED_SHA: '2'.repeat(40)},
+    {GITHUB_SHA: 'short', QUALIFIED_SHA: 'short'},
+  ]) assert.equal(accepted(runs, overrides), false);
+  for (const bad of [
+    {head_sha: '2'.repeat(40)}, {head_branch: 'develop'}, {event: 'workflow_dispatch'},
+    {conclusion: 'failure'}, {status: 'in_progress'},
+  ]) assert.equal(accepted([runs[0], {...runs[1], ...bad}]), false);
+  assert.equal(accepted([runs[1]]), false);
+  assert.equal(accepted([...runs, {...runs[0], run_number: 2, conclusion: 'failure'}]), false);
+});
+
+test('Pages refuses a moved, missing or unprotected master immediately before deployment', () => {
+  const current = payload => pagesCheck(deploy, 'Reject a superseded master before deployment', payload);
+  assert.ok(current({protected: true, commit: {sha: revision}}));
+  assert.equal(current({protected: false, commit: {sha: revision}}), false);
+  assert.equal(current({protected: true, commit: {sha: '2'.repeat(40)}}), false);
+  assert.equal(current({}), false);
+});

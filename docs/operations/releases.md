@@ -6,6 +6,8 @@ The [first alpha](https://github.com/Storm-Harbor/storm-harbor-control-plane/rel
 
 ## Publication contract
 
+On a protected push to `develop` or `master`, the Linux job checks the original atomic Go coverage profile against tracked application sources. It retains only `coverage.out` in the separate `go-coverage-<run-id>-<attempt>` artifact for three days. Verify the repository, workflow, branch, revision, successful jobs and attempt before consuming a report. A rerun needs its own report. Pull requests and manual dispatches do not publish coverage. Coverage evidence alone cannot authorize a release.
+
 | Gate | Required behavior |
 | --- | --- |
 | Dispatch | Explicit maintainer invocation from canonical repository `master`; serialized runs; bounded alpha-version input; GitHub CLI 2.x >= 2.93 |
@@ -124,6 +126,89 @@ gh attestation verify "./storm-$VERSION/storm" --repo "$REPO" --bundle "$BUNDLE"
 ```
 
 The reported version/revision must match the verified release. Use [offline validation](../getting-started/offline-cli.md) with independently supplied local expected scope. Verification does not authorize a cloud action or prove recovery readiness.
+
+## Public container images
+
+Storm Harbor uses [GitHub Container Registry (GHCR)](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) as the default destination for open-source images. Each component gets a lowercase package name under `ghcr.io/storm-harbor/`. The first planned package is `ghcr.io/storm-harbor/storm-cli`. **The CLI image is a local candidate.** Native downloads remain available.
+
+Harbor Lens keeps its private Google Artifact Registry. Customer code, configuration, credentials, operational evidence and proprietary AI components stay outside these images. A customer can mirror an accepted image into a registry of their choice and verify its digest before use.
+
+### Build the local candidate
+
+Complete [Verify before use](#verify-before-use) in an empty working directory on Linux amd64. Keep that shell, the verified release directory and the original `VERSION` and `SOURCE_REVISION` values. Point `CONTROL_PLANE` at the absolute path of a reviewed control plane checkout. Use a fresh build directory for each candidate. The Dockerfile uses a numeric user and copies the nine release files into an empty image.
+
+```bash
+set -euo pipefail
+: "${CONTROL_PLANE:?Set the absolute path to the reviewed checkout}"
+payload="$PWD/storm-$VERSION"
+image="storm-cli-local:$VERSION"
+jq -e --arg v "$VERSION" --arg s "$SOURCE_REVISION" '
+  .version == $v and .sourceRevision == $s and
+  .os == "linux" and .architecture == "amd64"
+' "$payload/build-manifest.json"
+(
+  cd "$payload"
+  jq -r '.files[] | "\(.sha256)  \(.path)"' build-manifest.json | sha256sum -c -
+)
+(
+  context=$(mktemp -d)
+  trap 'rm -rf -- "$context"' EXIT
+  mkdir "$context/licenses"
+  cp "$payload"/{storm,LICENSE,build-info.txt,build-manifest.json} "$context/"
+  cp "$payload"/licenses/*.txt "$context/licenses/"
+  docker build --network=none --no-cache --platform=linux/amd64 \
+    --build-arg VERSION="$VERSION" --build-arg SOURCE_REVISION="$SOURCE_REVISION" \
+    --file "$CONTROL_PLANE/packaging/cli/Dockerfile" --tag "$image" "$context"
+)
+```
+
+Verify the image before running it. A correct version response alone cannot detect an old manifest beside a new binary. Reject the candidate on any mismatch. The following check streams each file from a stopped container and compares it with the verified release.
+
+```bash
+(
+  set -euo pipefail
+  container=$(docker create --pull=never --network=none --read-only "$image" version)
+  trap 'docker rm "$container" >/dev/null' EXIT
+  docker cp "$container:/usr/local/bin/storm" - | tar -xOf - | cmp "$payload/storm" -
+  cd "$payload"
+  for file in build-manifest.json build-info.txt LICENSE licenses/*.txt; do
+    docker cp "$container:/usr/share/doc/storm/$file" - | tar -xOf - | cmp "$file" -
+  done
+)
+```
+
+### Test offline
+
+Mount only the synthetic exercise file, read-only. Check both the expected project and an intentionally incorrect project. The CLI validates local declarations and never performs recovery.
+
+```bash
+storm_cli_offline() {
+  docker run --rm --pull=never --platform=linux/amd64 --network=none \
+    --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+    --mount "type=bind,src=$CONTROL_PLANE/examples/exercise.yaml,dst=/input/exercise.yaml,readonly" \
+    "$image" "$@"
+}
+storm_cli_offline version --output json |
+  jq -e --arg v "$VERSION" --arg s "$SOURCE_REVISION" \
+    '.status == "ok" and .build.version == $v and .build.revision == $s'
+args=(--file /input/exercise.yaml --organization org-example --output json)
+storm_cli_offline validate "${args[@]}" --project project-example | jq -e '.status == "valid"'
+storm_cli_offline digest "${args[@]}" --project project-example |
+  jq -e '.configurationDigest.algorithm == "sha256" and (.configurationDigest.digest | length == 64)'
+rc=0
+rejection=$(storm_cli_offline validate "${args[@]}" --project wrong-project 2>&1) || rc=$?
+test "$rc" -eq 2
+printf '%s\n' "$rejection" | jq -e '.error.code == "SCOPE_MISMATCH"'
+```
+
+### Before public distribution
+
+The v0.1.0-alpha.2 binary was built with Go 1.26.11. Updating the source toolchain leaves that binary unchanged. For the first public image, use a new verified release built with the reviewed Go patch. Check the binary's embedded Go version against the manifest and repeat the image scan on the exact candidate.
+
+1. Qualify the exact protected `master` packaging commit and the immutable binary release independently. Keep the source revision in the OCI labels and the packaging revision in the image provenance. Inspect all layers, verify the binary and notices against the release, generate an SBOM and review vulnerability findings.
+2. Use a separate, owner-approved release job with narrowly scoped package write permission. Keep pull requests and ordinary builds read-only. Refuse an existing version tag. Record the registry digest and verify the attestation against the expected repository, workflow and revision.
+3. Confirm package ownership and visibility before announcing a release. [GitHub package visibility](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility) requires a separate decision. Making a package public is irreversible. Only change visibility after explicit owner approval.
+4. Pull the exact `ghcr.io/storm-harbor/storm-cli@sha256:<digest>` anonymously in a clean environment. Verify the digest and provenance and repeat the offline tests using that reference. Publish the verified reference and supported platforms. For rollback, select the last accepted digest without reassigning tags.
 
 ## Failure and recovery
 

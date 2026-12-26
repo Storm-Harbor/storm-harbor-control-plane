@@ -73,33 +73,44 @@ func (g ConsentGate) Check(ctx context.Context, principal CollectionPrincipal, r
 	if err := validateCollectionAttempt(ctx, principal.ActorRef, principal.Scope, request); err != nil {
 		return err
 	}
-	return g.checkConsent(ctx, principal, request)
+	_, err := g.checkConsent(ctx, principal, request)
+	return err
 }
 
-func (g ConsentGate) checkConsent(ctx context.Context, principal CollectionPrincipal, request Request) error {
+// A later authority lookup can consume time reserved for collection. Keep the
+// original window inside the gate so it can be checked again after that lookup.
+type collectionWindow struct {
+	from, until time.Time
+}
+
+func (w collectionWindow) covers(now time.Time, limits Limits) bool {
+	return validTime(now) && validTime(w.from) && validTime(w.until) &&
+		!now.Before(w.from) && now.Before(w.until) &&
+		!now.Add(time.Duration(limits.DurationSeconds)*time.Second).After(w.until)
+}
+
+func (g ConsentGate) checkConsent(ctx context.Context, principal CollectionPrincipal, request Request) (collectionWindow, error) {
 	if g.authority == nil {
-		return failure(CollectionAuthorityUnavailable, "dependency")
+		return collectionWindow{}, failure(CollectionAuthorityUnavailable, "dependency")
 	}
 
 	consent, err := g.authority.ResolveCollectionConsent(ctx, ConsentLookup{Principal: principal, ConsentRef: request.ConsentRef})
 	if ctx.Err() != nil {
-		return failure(CollectionCheckCancelled, "cancellation")
+		return collectionWindow{}, failure(CollectionCheckCancelled, "cancellation")
 	}
 	if err != nil {
-		return failure(CollectionAuthorityUnavailable, "dependency")
+		return collectionWindow{}, failure(CollectionAuthorityUnavailable, "dependency")
 	}
 	if consent.ActorRef != principal.ActorRef || !consent.MembershipActive || !consent.SourcesAllowed || consent.Revoked ||
 		consent.CurrentPolicyRef != request.PolicyRef || !reflect.DeepEqual(consent.Approved, request) {
-		return failure(CollectionDenied, "authorization")
+		return collectionWindow{}, failure(CollectionDenied, "authorization")
 	}
 
-	now := g.now()
-	if !validTime(now) || !validTime(consent.ValidFrom) || !validTime(consent.ExpiresAt) ||
-		now.Before(consent.ValidFrom) || !now.Before(consent.ExpiresAt) ||
-		now.Add(time.Duration(request.Limits.DurationSeconds)*time.Second).After(consent.ExpiresAt) {
-		return failure(CollectionDenied, "authorization")
+	window := collectionWindow{consent.ValidFrom, consent.ExpiresAt}
+	if !window.covers(g.now(), request.Limits) {
+		return collectionWindow{}, failure(CollectionDenied, "authorization")
 	}
-	return nil
+	return window, nil
 }
 
 func validateCollectionAttempt(ctx context.Context, actorRef string, selected recovery.Scope, request Request) error {

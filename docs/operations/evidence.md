@@ -4,11 +4,11 @@ This is the target evidence design; the current offline alpha does not execute r
 
 ## Measurement
 
-RTO and RPO require measurement points defined for each service.
+Use the [recovery metrics specification](../SPECS-RECOVERY-METRICS.md). Record the disruption onset separately from detection and declaration. Mark T0 as synthetic for an exercise. An uncertain start must never be replaced with a later declaration to shorten elapsed time.
 
 ```joint
 flowchart LR
-  I[Incident or exercise declared<br/>T0]
+  I[Disruption starts<br/>T0]
   S[Recovery starts<br/>T1]
   D[Dependencies restored<br/>T2]
   H[Service health gate passes<br/>T3]
@@ -24,10 +24,10 @@ flowchart LR
   class B business;
 ```
 
-- **Technical recovery time:** `T3 - T0`.
-- **Business recovery time:** `T4 - T0`.
-- **Execution time:** `T3 - T1`; operationally useful, but not a replacement for RTO.
-- **Actual RPO:** `T0 - timestamp of the applied recovery point`.
+- Technical health takes `T3 - T0`. Execution through the technical gate takes `T3 - T1`.
+- Business RTA is `T4 - T0`. Compare it with RTO after demonstrating MBCO for the required interval.
+- RPA is T0 minus the last verified consistent point at or before T0. Compare it with RPO.
+- Compare total exercise time (TTA) with its separate budget (TTO). Include cleanup when agreed.
 
 Approval or diagnostic pauses must not disappear from the metric. Record intervals separately and present both total time and a breakdown.
 
