@@ -26,7 +26,7 @@ An organization describes recovery intent in its own private repository. Storm H
 
 ### Edition and ownership decision
 
-The [22 December 2026 decision](architecture/editions-and-governance.md) applies throughout this plan. The **free and open-source edition is for DR exercises only**, including preparation, rehearsal, reporting and corrective retests. It supports centralized and departmental configurations with shared Git policies, local validation and mandatory security controls. A company can rehearse automatically while its own teams retain operational recovery.
+The [edition decision](architecture/editions-and-governance.md) applies throughout this plan. The **free and open-source edition is for isolated exercises only**, including preparation, rehearsal, reporting and corrective retests. It supports centralized and departmental configurations with shared Git policies, local validation and mandatory security controls. A company can rehearse automatically while its own teams retain operational recovery.
 
 Managed corporate governance and real incident assistance and execution have separate commercial responsibilities. Their implementations, tests, workflows, packaging and releases must remain private. Stage 11 is entirely commercial. Stages 04A, 05–10 and 12–16 follow the purpose of each operation. Public code may support isolated exercises, never a real incident. A trial requires its own access policy. No runtime capability is delivered by this decision.
 
@@ -449,6 +449,9 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 
 **Outcome:** the initial adopter can execute and verify a recovery rehearsal without modifying protected production resources.
 
+- [ ] Support continuity and DR, [cyber resilience](SPECS-CYBER-RESILIENCE.md) and [integrated exercises](SPECS-INTEGRATED-RECOVERY.md). Never infer a pass for an omitted track. Keep isolation and privacy mandatory in every mode.
+- [ ] Report known exposures, critical dependencies, verified controls, exclusions and evidence gaps separately. Test incomplete inventories, stale reviews and a confirmed failure alongside unknowns.
+- [ ] Rehearse checkout meeting RTO, RPO and minimum service with expired emergency access still active. Block a positive recommendation, preserve the human no-go and require a separately authorized retest. Verify that missing backup integrity evidence stops the exercise before restore.
 - [ ] Run the same versioned test suite against two isolated targets with different objectives. Verify a successful restore, a stale backup, missed objectives, cancellation and cleanup. Keep mock-plan results separate from observed exercise outcomes.
 - [ ] Verify the [business service objective](architecture/editions-and-governance.md#an-exercise-that-measures-the-business-outcome), impact tolerance, minimum acceptable service, RTO, RPO and critical dependencies. Record each result separately, assign gaps and retain evidence of a retest.
 - [ ] Prove that changing a mode, address, plugin, resumed job or generated caller cannot turn a drill into a retained restore, live DNS change or production traffic switch. Deny before any effect and repeat after interruptions.

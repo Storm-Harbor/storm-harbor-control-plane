@@ -15,6 +15,8 @@ The [complete control-plane plan and checklists](SPECS-CONTROL-PLANE.md) breaks 
 | M6: authorized real recovery | immutable approvals, ephemeral access, deterministic execution, kill switch and runbooks | planned, private commercial implementation only |
 | M7: validated multicloud mappings | supported source/target combinations across AWS, Azure, DigitalOcean, OCI and GCP | planned |
 
+M5 will support continuity and DR, [cyber resilience](SPECS-CYBER-RESILIENCE.md) or [both in one exercise](SPECS-INTEGRATED-RECOVERY.md). The first combined acceptance case requires an explicit no-go when checkout meets business objectives but emergency access remains active.
+
 The [edition boundaries](architecture/editions-and-governance.md) apply across milestones. Free execution ends with isolated exercises. Common policies can be reviewed and verified locally. Managed corporate oversight, live incident assistance and operational recovery are private commercial capabilities.
 
 Cloud independence and multicloud topology belong in M1 contracts. M7 proves concrete cross-cloud combinations; earlier adapters must not require a GCP-shaped core. Managed-service portability is explicit and tested rather than inferred from provider names.

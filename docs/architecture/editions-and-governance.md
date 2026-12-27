@@ -2,6 +2,8 @@
 
 **Product decision, 22 December 2026.** The free, open-source edition ends at isolated disaster recovery exercises. An organization can practise recovery and keep its existing incident response process. Operational recovery assistance and execution belong exclusively to the private commercial offering.
 
+**Exercise scope, 27 December 2026.** The plan includes continuity and DR, a standalone [cyber resilience review](../SPECS-CYBER-RESILIENCE.md) and an [integrated exercise](../SPECS-INTEGRATED-RECOVERY.md). Each mode preserves the same isolation, human approval and evidence boundaries. A simulated recommendation grants no authority to reopen a live service.
+
 The released CLI validates configurations offline. The current simulations and Lens preview use synthetic scenarios. Live discovery, sandbox execution, managed governance, commercial recovery and trials still require implementation and acceptance. See the [control plane checklist](../SPECS-CONTROL-PLANE.md).
 
 ## What belongs where
@@ -19,6 +21,8 @@ The commercial offering separates **managed governance** from **operational reco
 ### Monthly allowance for managed exercises
 
 The planned managed service includes **1,000 free DR exercise minutes per organization per month**. All departments, projects, journeys and recovery repositories in that organization share the same allowance. Using more minutes in the same month requires a paid plan. The free allowance renews monthly.
+
+The three exercise modes share that allowance. Selecting both tracks in one exercise does not create another pool of minutes.
 
 For example, Marketing uses 600 minutes and Finance uses 350. Webshop can use the remaining 50 minutes for free. Creating another recovery repository adds no minutes. Once the organization reaches 1,000 minutes, it can wait until renewal or choose a paid plan to continue using the managed service.
 
