@@ -64,6 +64,8 @@ nav:
       - GCP targets: getting-started/gcp-targets.md
   - Plan and checklists: SPECS-CONTROL-PLANE.md
   - Recovery metrics: SPECS-RECOVERY-METRICS.md
+  - Cyber resilience: SPECS-CYBER-RESILIENCE.md
+  - Integrated exercises: SPECS-INTEGRATED-RECOVERY.md
   - Harbor Lens plan: SPECS-HARBOR-LENS.md
   - Architecture:
       - Exercises and commercial boundaries: architecture/editions-and-governance.md

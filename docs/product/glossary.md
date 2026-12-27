@@ -5,6 +5,8 @@
 | BCM | continuity of the business as a whole |
 | ITSM | management of IT services; the “M” stands for *Management* |
 | ITSCM | continuity of the IT services that support the business |
+| Cyber resilience | ability to withstand, respond to and recover safely from a cyber incident. See the [exposure review](../SPECS-CYBER-RESILIENCE.md) |
+| MTTC | mean time from detection to verified containment across comparable events. See [exercise measurements](../SPECS-INTEGRATED-RECOVERY.md#decide-and-measure) |
 | Disaster Recovery | technical recovery of infrastructure, data, applications, and services |
 | Control plane | external layer that discovers, correlates, decides, and orchestrates |
 | Federated Source of Truth | authoritative sources by domain, reconciled into a common view |
