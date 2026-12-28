@@ -26,7 +26,7 @@ An organization describes recovery intent in its own private repository. Storm H
 
 ### Edition and ownership decision
 
-The [22 December 2026 decision](architecture/editions-and-governance.md) applies throughout this plan. The **free and open-source edition is for DR exercises only**, including preparation, rehearsal, reporting and corrective retests. It supports centralized and departmental configurations with shared Git policies, local validation and mandatory security controls. A company can rehearse automatically while its own teams retain operational recovery.
+The [edition decision](architecture/editions-and-governance.md) applies throughout this plan. The **free and open-source edition is for isolated exercises only**, including preparation, rehearsal, reporting and corrective retests. It supports centralized and departmental configurations with shared Git policies, local validation and mandatory security controls. A company can rehearse automatically while its own teams retain operational recovery.
 
 Managed corporate governance and real incident assistance and execution have separate commercial responsibilities. Their implementations, tests, workflows, packaging and releases must remain private. Stage 11 is entirely commercial. Stages 04A, 05–10 and 12–16 follow the purpose of each operation. Public code may support isolated exercises, never a real incident. A trial requires its own access policy. No runtime capability is delivered by this decision.
 
@@ -39,7 +39,7 @@ The [25 December 2026 allowance decision](architecture/editions-and-governance.m
 
 ### Current implementation boundary
 
-The public website, English documentation, safe simulations, [published synthetic Harbor Lens preview](https://lens.stormharbor.io), immutable offline validation CLI release and versioned configuration/digest library are delivered. The CLI validates files and does not execute recovery; adoption of the newer semantic-digest producer is separate. The GitHub App, recovery executor, live cloud/vault adapters, durable orchestrator, production recovery API and installable CRDs are future deliveries. A valid YAML document is not proof of authenticated membership, provider permission or recoverability. Signal Echo is the owner-selected independent reference workload; its ongoing development does not establish an integrated recovery capability.
+The public website, English documentation, safe simulations, [published synthetic Harbor Lens preview](https://lens.stormharbor.io), immutable offline validation CLI release and versioned configuration/digest library are delivered. The CLI validates files and computes semantic configuration digests offline. The GitHub App, recovery executor, live cloud/vault adapters, durable orchestrator, production recovery API and installable CRDs are future deliveries. A valid YAML document is not proof of authenticated membership, provider permission or recoverability. Signal Echo is the owner-selected independent reference workload. Its ongoing development does not establish an integrated recovery capability.
 
 ## 2. Stages and dependencies at a glance
 
@@ -148,7 +148,7 @@ The recoverable canary belongs to explicitly persisted synthetic application dat
 - [ ] Qualify a versioned workload baseline: buildable app/API images, health versus business checks, PostgreSQL engine/schema/extensions, synthetic fixture ownership, deployment manifests, infrastructure owner and release/license readiness.
 - [ ] Prepare public synthetic examples using the supported published configuration contract. Keep private repository allowlists, cloud IDs, credential/vault paths and deployment bindings with the adopter. Do not invent `spec.signalEcho`, AI or execution fields in the current alpha schema.
 - [ ] Create the approved private recovery repository and credential-free CLI validation workflow under Stage03. Public Signal Echo source visibility does not grant GitHub App access, cloud IAM, AI export permission or a public evidence audience.
-- [ ] Publish and qualify the execution prerequisites in Stages04–08: trusted installation/scope, bounded workflows, external identity/secret resolution, read-only inventory, compatible recovery-point metadata, immutable exact-plan digest, approvals and independent evidence. CLI semantic-digest adoption remains its own producer-consumer change.
+- [ ] Qualify trusted installation and scope, bounded workflows, external identity and secret resolution, read-only inventory, compatible recovery-point metadata, immutable plan identity, approvals and independent evidence in Stages 04–08. The CLI digest identifies configuration only.
 - [ ] Prove an encrypted portable backup and key-access path outside the source failure domain. Check integrity and source/target PostgreSQL compatibility before declaring restorability. Planning/source/state/evidence must have an approved emergency path when a hosted control service is unavailable.
 - [ ] Qualify the isolated GCP target in Stage 09 independently of the Signal Echo scenario. Qualify each Signal Echo exercise target's account, region, network, budget boundary, expiry and run-owned cleanup. A retained restore has a separate lifecycle and approval.
 - [ ] Execute Stage10 with a previously confirmed synthetic canary. Restore app/data; verify the public URL and application outcome, repeated-submission idempotency, failure/timeout/cancellation/retry, RTA/RPA against RTO/RPO and cleanup. An HTTP200 alone does not establish business/data recovery; unverified RTA/RPA stay unknown.
@@ -166,7 +166,7 @@ Documentation, synthetic fixtures and contract review can proceed while Signal E
 | Scope | Identifier shape and equality to independently supplied trusted scope | Authentication, authoritative membership, revocation and operation authorization |
 | Provider/placement | Logical aliases | Customer-controlled binding, actual cloud identity, environment/region/network and capability verification |
 | Secrets | Alias, scope and bounded purpose | Vault/version binding, workload identity, least privilege and runtime resolution |
-| Configuration digest (v0.1.0-alpha.2) | Versioned semantic projection, schema/kind/algorithm metadata and SHA-256, with expected-scope validation | CLI adoption and future approved-plan/resolved-input identity remain separate; this is not approval or anonymization |
+| Configuration digest (v0.1.0-alpha.2) | Versioned semantic projection, schema/kind/algorithm metadata and SHA-256, with expected-scope validation | Available in the offline CLI. Plan identity, approval and anonymization remain separate |
 | Journey/dependency graph | Not implemented | Versioned steps, dependencies, health gates, cancellation and compensation semantics |
 | Policy/approval | Not implemented | Installation ceilings, immutable plan/target binding, expiry and independent enforcement |
 | Run/evidence | Not implemented | Durable state, idempotency, checkpoints, audit, integrity and authorized retrieval |
@@ -445,10 +445,22 @@ Reusable workflows must accept bounded typed inputs, pin the released analysis e
 
 **Exit:** the adapter proves target identity, permissions, readiness and infrastructure ownership. No exercise is enabled until the required run/evidence/cleanup controls also pass.
 
+### First human rehearsal before Stage 10
+
+[Journey #83](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/83) and [Epic #84](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/84) cover a 60-minute, open-source [checkout tabletop](getting-started/checkout-rehearsal.md). It can run before cloud provisioning. It contributes no measured restore or isolated drill toward Stage 10.
+
+- [ ] Validate the [facilitator cards](getting-started/checkout-facilitator.md), the [blank record](getting-started/checkout-record.md) and both simulator outcomes. Separate preparation from participation.
+- [ ] Obtain a human decision on the exact session. Assess exposure across eight areas before disruption. Record business impact, asset and control coverage, exclusions and uncertainties separately.
+- [ ] Exercise the six cases. Preserve stopped attempts, independent continuity and security verdicts, a reasoned human decision, cleanup and gaps. Leave missing observations unknown.
+- [ ] Assign owners and dates. Require fresh evidence and authorization for a linked retest. Use the debrief to refine contract requirements.
+
 ### Stage 10 — Isolated recovery exercise
 
 **Outcome:** the initial adopter can execute and verify a recovery rehearsal without modifying protected production resources.
 
+- [ ] Support continuity and DR, [cyber resilience](SPECS-CYBER-RESILIENCE.md) and [integrated exercises](SPECS-INTEGRATED-RECOVERY.md). Never infer a pass for an omitted track. Keep isolation and privacy mandatory in every mode.
+- [ ] Report known exposures, critical dependencies, verified controls, exclusions and evidence gaps separately. Test incomplete inventories, stale reviews and a confirmed failure alongside unknowns.
+- [ ] Rehearse checkout meeting RTO, RPO and minimum service with expired emergency access still active. Block a positive recommendation, preserve the human no-go and require a separately authorized retest. Verify that missing backup integrity evidence stops the exercise before restore.
 - [ ] Run the same versioned test suite against two isolated targets with different objectives. Verify a successful restore, a stale backup, missed objectives, cancellation and cleanup. Keep mock-plan results separate from observed exercise outcomes.
 - [ ] Verify the [business service objective](architecture/editions-and-governance.md#an-exercise-that-measures-the-business-outcome), impact tolerance, minimum acceptable service, RTO, RPO and critical dependencies. Record each result separately, assign gaps and retain evidence of a retest.
 - [ ] Prove that changing a mode, address, plugin, resumed job or generated caller cannot turn a drill into a retained restore, live DNS change or production traffic switch. Deny before any effect and repeat after interruptions.
@@ -634,10 +646,11 @@ Before enabling an operation, its owning issue must prove the applicable items b
 
 ### Immediate sequence
 
-1. The [product website](https://stormharbor.io) links to the public [synthetic Lens preview](https://lens.stormharbor.io). Track infrastructure ownership reconciliation in the owning delivery.
-2. Use the released offline CLI for Stage 03 private adopter configuration. Adopt the separately released semantic-digest producer before exact-plan consumers depend on it.
-3. Advance Stages 04A and 07 in parallel through opt-in assisted onboarding and read-only discovery contracts. Trusted App identity, authorization, consent, runner identity and data admission gate live collection and Maya proposals. Deterministic planning and human approval gate execution.
-4. Qualify the first isolated GCP exercise for the control plane. In parallel, prepare the independent Signal Echo DigitalOcean-to-Azure reference scenario under Journey #28 and Epic #29. Run each exercise after its target, execution and evidence gates pass.
-5. Retained restore, extensions, additional clouds, and live Lens operations retain their individual acceptance gates.
+1. Prepare the [integrated tabletop](getting-started/checkout-rehearsal.md) under [#85](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/85), then hold the separately authorized [human session](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/86). Keep AI off. Use the offline CLI for configuration checks only.
+2. Refine and publish versioned exercise, evidence, approval and verdict contracts. Qualify a deterministic Go evaluator for the three modes, stale and conflicting evidence, scope mismatch, cancellation, revocation and linked retests.
+3. Use reviewed results in [Harbor Lens](SPECS-HARBOR-LENS.md). Show exposure, evidence gaps, continuity, blockers, owner decisions and retest history separately. Verify all 25 locales, keyboard access and right-to-left layouts.
+4. Qualify App installations and federated workflow identity, reusable workflows and journey generation. Scope read-only discovery and AI proposals through Stages 04A and 07. Support opt-in Maya, another conforming provider or disabled assistance. Humans approve the exact plan.
+5. Qualify a disposable GCP exercise and collect real measurements with synthetic data. Prepare the independent Signal Echo reference exercises in parallel under Journey #28 and Epic #29. Approve each target separately.
+6. Preserve independent acceptance for extensions and additional clouds. Keep managed corporate governance, incident assistance and operational recovery in private commercial implementations.
 
 The public plan deliberately uses generic adopter placeholders. The owner-approved private repository name, internal workspace/project bindings and customer-specific adoption decisions are maintained in private notes and later in the customer's private repository.

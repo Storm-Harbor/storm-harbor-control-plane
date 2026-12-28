@@ -59,11 +59,16 @@ nav:
       - Assisted onboarding: getting-started/assisted-onboarding.md
       - YAML structure: getting-started/yaml.md
       - Offline Go CLI: getting-started/offline-cli.md
+      - Integrated checkout rehearsal: getting-started/checkout-rehearsal.md
+      - Decision record: getting-started/checkout-record.md
+      - Facilitator guide: getting-started/checkout-facilitator.md
       - First guided exercise: getting-started/guided-exercise.md
       - Policies and journey: getting-started/policies-and-journey.md
       - GCP targets: getting-started/gcp-targets.md
   - Plan and checklists: SPECS-CONTROL-PLANE.md
   - Recovery metrics: SPECS-RECOVERY-METRICS.md
+  - Cyber resilience: SPECS-CYBER-RESILIENCE.md
+  - Integrated exercises: SPECS-INTEGRATED-RECOVERY.md
   - Harbor Lens plan: SPECS-HARBOR-LENS.md
   - Architecture:
       - Exercises and commercial boundaries: architecture/editions-and-governance.md

@@ -15,6 +15,14 @@ The [complete control-plane plan and checklists](SPECS-CONTROL-PLANE.md) breaks 
 | M6: authorized real recovery | immutable approvals, ephemeral access, deterministic execution, kill switch and runbooks | planned, private commercial implementation only |
 | M7: validated multicloud mappings | supported source/target combinations across AWS, Azure, DigitalOcean, OCI and GCP | planned |
 
+## First integrated rehearsal
+
+[Journey #83](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/83) brings the first human decision forward, before M5 infrastructure. The [checkout tabletop](getting-started/checkout-rehearsal.md) combines a preventive [cyber resilience review](SPECS-CYBER-RESILIENCE.md) with a continuity exercise. A local simulator checks input age. The owner reviews both verdicts and decides how to respond. Keep the session and any retest separate from measured restore drills.
+
+Use the debrief to refine versioned evidence and verdict contracts, then implement deterministic evaluation in Go. Harbor Lens can consume the reviewed results once qualified. M5 will support continuity and DR, cyber resilience or [both in one exercise](SPECS-INTEGRATED-RECOVERY.md). A mandatory security failure blocks a positive recommendation even when business targets pass.
+
+## Delivery boundaries
+
 The [edition boundaries](architecture/editions-and-governance.md) apply across milestones. Free execution ends with isolated exercises. Common policies can be reviewed and verified locally. Managed corporate oversight, live incident assistance and operational recovery are private commercial capabilities.
 
 Cloud independence and multicloud topology belong in M1 contracts. M7 proves concrete cross-cloud combinations; earlier adapters must not require a GCP-shaped core. Managed-service portability is explicit and tested rather than inferred from provider names.

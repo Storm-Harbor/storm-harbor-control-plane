@@ -79,6 +79,8 @@ Inspired by [Stripe sandboxes](https://docs.stripe.com/sandboxes), isolation cov
 
 ## Views and private data
 
+Harbor Lens is the open-source console. The proposed [integrated exercise view](SPECS-INTEGRATED-RECOVERY.md) shows continuity, [cyber exposure](SPECS-CYBER-RESILIENCE.md) and the human decision separately. Show the scope, time, coverage numerator and denominator, unknowns, critical blockers, owner, due date and linked retest. Preserve the original verdict. Use only fictional scenarios in the public preview.
+
 The intended views cover authorized Harbor inventory, cloud/Kubernetes/databases, desired/managed/observed state, Terraform ownership/drift, freshness and unknown states, accessible topology, YAML journeys, target environment/region, exercise versus restore, create versus reuse, phase outcomes, cancellation, gaps and history. Verified RTA/RPA must remain distinct from targets and simulations.
 
 Optional opt-in AI agents keep the same permitted repositories, data policy and proposal review gates. Agent selection never grants authority or introduces a shared knowledge corpus.

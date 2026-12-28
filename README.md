@@ -1,6 +1,12 @@
-# Storm Harbor Technical Documentation
+# Storm Harbor Control Plane
 
-The [open-source edition](docs/architecture/editions-and-governance.md) focuses on preparing, running and improving isolated DR exercises. Shared exercise policies and departmental repositories are part of that design. Managed corporate governance and real incident assistance and execution belong to separate private commercial implementations. The released CLI currently validates configuration offline.
+**Checkout is back in 24 minutes. Would you reopen it?** Storm Harbor helps teams rehearse recovery, check business objectives and record the evidence behind that decision.
+
+**Try a 60-minute tabletop.** [Start with the participant brief](docs/getting-started/checkout-rehearsal.md). Review checkout exposure before a disruption, inspect synthetic evidence and decide whether to reopen. The [facilitator guide](docs/getting-started/checkout-facilitator.md) includes the case cards and answers. The [shorter exercise](docs/getting-started/guided-exercise.md) covers the recovery point alone.
+
+**Available tools.** [Validate YAML offline](docs/getting-started/offline-cli.md) or explore the [Harbor Lens demo](https://lens.stormharbor.io/). The local simulator checks the declared recovery point age. People assess the other evidence. Automated evaluation of continuity, [cyber resilience](docs/SPECS-CYBER-RESILIENCE.md) and [integrated exercises](docs/SPECS-INTEGRATED-RECOVERY.md) is planned.
+
+The [open-source edition](docs/architecture/editions-and-governance.md) covers isolated exercises, including shared exercise policies and departmental repositories. Managed corporate governance, real incident assistance and operational recovery belong to separate private commercial implementations.
 
 [![DR simulation](https://github.com/Storm-Harbor/storm-harbor-control-plane/actions/workflows/disaster-recovery-simulation.yml/badge.svg)](https://github.com/Storm-Harbor/storm-harbor-control-plane/actions/workflows/disaster-recovery-simulation.yml)
 [![Documentation](https://img.shields.io/badge/docs-MkDocs-526CFE)](docs/index.md)
@@ -12,7 +18,7 @@ The [platform contract](docs/architecture/platform-contract.md) defines YAML jou
 
 [Assisted onboarding](docs/getting-started/assisted-onboarding.md) combines selected Git declarations and explicitly authorized read-only infrastructure discovery to propose manifests, journeys and tests. Maya is the default AI and remains proprietary/closed source, outside Storm Harbor's open-source distribution; customers can choose a conforming alternative or disable AI. A human always decides. Sensitive data and credentials never enter Maya; data admission happens before the AI boundary, including local models.
 
-The product website stays in `storm-harbor-app`. The public Go exercise implementation belongs here. **[Harbor Lens](https://github.com/Storm-Harbor/harbor-lens)** is our separate operational frontend, beginning with a synthetic sandbox. See its [plan and checklist](docs/SPECS-HARBOR-LENS.md); live connections and operations require published core contracts.
+The product website stays in `storm-harbor-app`. The public Go exercise implementation belongs here. **[Harbor Lens](https://github.com/Storm-Harbor/harbor-lens)** is the open-source console. Its [plan and checklist](docs/SPECS-HARBOR-LENS.md) distinguish the synthetic preview from future integrations.
 
 The product applies a **Federated Source of Truth (FSoT)**: each system remains authoritative in its domain, while the control plane discovers, normalizes, correlates, and reconciles those sources into a unified view of readiness, RTO, RPO, plans, runs, and evidence.
 
