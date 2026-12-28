@@ -8,7 +8,9 @@ The accepted [assisted onboarding](assisted-onboarding.md) combines authorized G
 
 ## What you can use today
 
-Allow 45–60 minutes for a [first guided exercise](guided-exercise.md). The service owner evaluates a failed recovery point and decides whether to retest using synthetic data.
+**Start with the [integrated checkout rehearsal](checkout-rehearsal.md).** In 60 minutes, identify what could expose orders before an incident, assess recovery options and record the service owner's decision. Give participants the [blank record](checkout-record.md). The facilitator uses a [separate guide with answers](checkout-facilitator.md).
+
+For a narrower exercise, allow 45–60 minutes for the [recovery point walkthrough](guided-exercise.md). Both exercises use fictional observations and the same local simulator. Neither requires a cloud account.
 
 See [Exercises, governance and incident recovery](../architecture/editions-and-governance.md) to choose between one private repository and separate departmental repositories. The free edition covers exercise preparation, rehearsal and review. Live incident support and execution are commercial capabilities under development.
 

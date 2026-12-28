@@ -2,13 +2,15 @@
 
 **Design decision · 27 December 2026.** A service can meet its recovery targets and still be unsafe to reopen. Storm Harbor will let teams assess continuity and cybersecurity independently or combine them in the same rehearsal. The three modes below are design choices for future exercises. They introduce no new YAML values or CLI commands.
 
+The [60-minute checkout rehearsal](getting-started/checkout-rehearsal.md) puts this design into practice as a human-led tabletop. The [facilitator guide](getting-started/checkout-facilitator.md) separates fictional evidence from the two local simulator checks. Use the [decision record](getting-started/checkout-record.md) to track each attempt.
+
 ## Choose a question
 
 | Exercise | Question | Required result |
 | --- | --- | --- |
 | IT service continuity management (ITSCM) and disaster recovery (DR) | Can people use the service within the agreed time and data-loss limits? | [Recovery objectives and observations](SPECS-RECOVERY-METRICS.md), dependency checks and remaining gaps. Full cyber resilience is unassessed |
 | Cyber resilience | How exposed are the service and its recovery path to the selected threat? | [Exposure assessment](SPECS-CYBER-RESILIENCE.md) with evidence quality, control outcomes, business consequences and corrections. No recovery time is inferred |
-| Integrated exercise | After a simulated incident, could the owner safely reopen the service? | Independent continuity and security verdicts for the same scope and revision, followed by a recorded human decision |
+| Integrated exercise | Where is the service exposed before disruption, and what would allow a safe return? | Preventive findings, independent continuity and security verdicts for the same scope and revision, followed by a recorded human decision |
 
 In every mode, require authorization, isolation, privacy, integrity of inputs and cleanup restricted to exercise-owned resources. Omitting a track never disables these safeguards. An assessment can use a tabletop scenario, a simulation or a verified isolated drill. Record which one supplied each observation. A discussion cannot prove a restore time.
 

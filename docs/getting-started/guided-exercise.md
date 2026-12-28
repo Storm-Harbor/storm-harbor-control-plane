@@ -1,5 +1,7 @@
 # First guided exercise
 
+For the combined cybersecurity and continuity session, start with the [participant brief](checkout-rehearsal.md). This shorter walkthrough includes the recovery point answers. The [facilitator](checkout-facilitator.md) can reuse its three command blocks for software checks.
+
 **Allow 45–60 minutes.** This tabletop uses a fictional checkout service and a local simulation. It rehearses a human decision about data loss. It cannot restore a database, test cloud access or prove recovery speed.
 
 ## Decide before starting
