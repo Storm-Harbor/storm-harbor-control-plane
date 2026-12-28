@@ -2,9 +2,9 @@
 
 **Checkout is back in 24 minutes. Would you reopen it?** Storm Harbor helps teams rehearse recovery, check business objectives and record the evidence behind that decision.
 
-**Available today.** [Run the guided tabletop](docs/getting-started/guided-exercise.md) with synthetic order data, [validate YAML offline](docs/getting-started/offline-cli.md) or explore the [Harbor Lens demo](https://lens.stormharbor.io/).
+**Try a 60-minute tabletop.** [Start with the participant brief](docs/getting-started/checkout-rehearsal.md). Review checkout exposure before a disruption, inspect synthetic evidence and decide whether to reopen. The [facilitator guide](docs/getting-started/checkout-facilitator.md) includes the case cards and answers. The [shorter exercise](docs/getting-started/guided-exercise.md) covers the recovery point alone.
 
-**Planned exercises.** Choose continuity and disaster recovery, a [cyber resilience review](docs/SPECS-CYBER-RESILIENCE.md) or [both in one exercise](docs/SPECS-INTEGRATED-RECOVERY.md). In the combined checkout example, recovery time and data loss meet their targets. Emergency access is still active, so the owner keeps the service closed. The planned report shows known exposure, verified controls and missing evidence separately.
+**Available tools.** [Validate YAML offline](docs/getting-started/offline-cli.md) or explore the [Harbor Lens demo](https://lens.stormharbor.io/). The local simulator checks the declared recovery point age. People assess the other evidence. Automated evaluation of continuity, [cyber resilience](docs/SPECS-CYBER-RESILIENCE.md) and [integrated exercises](docs/SPECS-INTEGRATED-RECOVERY.md) is planned.
 
 The [open-source edition](docs/architecture/editions-and-governance.md) covers isolated exercises, including shared exercise policies and departmental repositories. Managed corporate governance, real incident assistance and operational recovery belong to separate private commercial implementations.
 
