@@ -14,7 +14,7 @@ An installation token for reading a repository, a GitHub Actions `GITHUB_TOKEN`,
 
 ## Mandatory workload identity
 
-**Required design for Stages 04–06, updated 2 January 2027.** Every workflow acting as a GitHub App requires native [GitHub App workload federation](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/workload-federation-in-github-apps) and an explicit matching policy. Start with one organization's private read-only App and one [development environment](../getting-started/assisted-onboarding.md#start-with-one-environment). The internal decision is tested with synthetic inputs. Live identity verification and exchange remain pending.
+**Required design for Stages 04–06, updated 2 January 2027.** Every workflow acting as a GitHub App requires native [GitHub App workload federation](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/workload-federation-in-github-apps) and an explicit matching policy. Start with one organization's private read-only App and one [development environment](../getting-started/assisted-onboarding.md#start-with-one-environment). The internal verifier uses signed synthetic inputs. Connecting a real job, refreshing issuer keys and confirming the native policy still require separate qualification.
 
 | Access path | Required proof and limit |
 | --- | --- |
@@ -37,6 +37,16 @@ The operator supplies **no token or key**. GitHub Actions produces a short-lived
 | Decision | Compare the verified workload with both the original human decision and current policy. Deny missing or changed bindings, including a different environment on the same commit. Recheck before each read. |
 
 GitHub policies trust callers. They do not enforce a particular folder, business purpose or human decision. Apply the narrower restrictions in the collector. Keep development sources separate if the installation would otherwise expose disallowed data.
+
+### One use per approved attempt
+
+The [development verifier](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/91) checks a job requesting permission to start discovery for a single source. The operator supplies no credential. The protected control plane assigns a fresh random challenge to the approved attempt. Only an opaque value goes into the audience. Customer identifiers and source paths stay inside the protected boundary.
+
+1. Verify the signed [GitHub Actions identity](https://docs.github.com/en/actions/reference/security/oidc) against the trusted issuer keys and the exact audience for this discovery attempt. Check the actor, private caller repository, protected branch, event, environment, both workflow revisions, run and attempt. The verification window is at most ten minutes.
+2. Record one use in a single database operation. Two workers racing on the same dispatch cannot both proceed. A second assertion for the same dispatch is also refused. A cancelled request, lost response or later denial requires a new approved attempt.
+3. Confirm the native App federation policy independently. The assertion for Storm Harbor cannot be used to authenticate to GitHub as the App. The GitHub exchange has its own recipient. Recheck project membership, consent, development enrollment, installation and the selected repository before a decision.
+
+The result is a decision for this attempt only. It cannot grant an exercise, issue a credential or transfer information to an AI service. A real integration still needs the protected enrollment service, trusted job and key sources, current App policy evidence and an isolated read adapter.
 
 ### One App across organizations
 

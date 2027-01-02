@@ -37,7 +37,7 @@ Imagine two projects that both use the alias `app-source`. They can even point t
 
 The internal [GitHub authorization check](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/66) verifies the actor's current project membership and the exact human-approved request. A separate authority must resolve the approved host, App, installation, owner, repository and commit. If the repository changes hands, the installation loses access or the consent window becomes too short, the check denies collection. Each attempt starts with a fresh decision.
 
-The [development policy check](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/89) compares the verified workload's binding against both the human-approved binding and the current policy. A DEV approval cannot authorize QA on the same commit. These checks use synthetic inputs. Connecting a live GitHub App still requires authenticated delivery, replay protection, current private bindings, path restrictions and a read-only collector.
+The [development policy check](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/89) compares the verified workload's binding against both the human-approved binding and the current policy. A DEV approval cannot authorize QA on the same commit. The [single-use check](../architecture/github-execution.md#one-use-per-approved-attempt) also prevents a second worker from reusing that attempt. These checks use synthetic inputs and a disposable database. Connecting a live GitHub App still requires trusted issuer keys, an authenticated job, current private bindings, native federation, path restrictions and a read-only collector.
 
 ## Temporary access and independent identities
 

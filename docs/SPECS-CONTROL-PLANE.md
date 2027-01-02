@@ -276,6 +276,7 @@ harbor-disaster-recovery/
 
 - [ ] Verify owner, installation, selected repositories, read-only App permissions and every federation policy. Review the top-level caller, protected branch, protected environment and event. Verify the pinned reusable workflow separately.
 - [ ] Connect the [environment decision in #89](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/89) to live workload verification and a current private authority. Deny stale, revoked, changed or absent policies before source access. Prove that QA and production remain inaccessible from development.
+- [ ] Qualify the [single-use verification in #91](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/91) with trusted issuer key refresh, the protected dispatch registry and independent native App policy evidence. Verify denial across workers after cancellation, concurrent delivery or replay. Keep the two [audiences separate](architecture/github-execution.md#one-use-per-approved-attempt).
 - [ ] Require native OIDC exchange at runtime. Reject supplied credentials and all fallback paths. Keep the GitHub-generated ephemeral credentials inside the trusted adapter and out of configuration, artifacts, AI and logs.
 - [ ] Authenticate webhook delivery, validate signature/timestamp/delivery identity as applicable, deduplicate and resist replay before scheduling work.
 - [ ] Resolve effective organization/project scope through authenticated installation identity plus authoritative membership/policy; YAML is never the authority.
