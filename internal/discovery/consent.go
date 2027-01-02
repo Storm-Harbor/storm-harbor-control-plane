@@ -35,8 +35,11 @@ type ConsentLookup struct {
 // approved request under that policy, including their permitted paths and
 // placement. Aliases used by an approved request must resolve to fixed bindings.
 type CollectionConsent struct {
-	ActorRef         string
-	Approved         Request
+	ActorRef string
+	Approved Request
+	// GitHubPolicy is the immutable policy reviewed with this request.
+	// Only GitHubAuthorization may use it to authorize a GitHub read.
+	GitHubPolicy     GitHubDiscoveryPolicy
 	CurrentPolicyRef string
 	MembershipActive bool
 	SourcesAllowed   bool
@@ -83,34 +86,42 @@ type collectionWindow struct {
 	from, until time.Time
 }
 
-func (w collectionWindow) covers(now time.Time, limits Limits) bool {
-	return validTime(now) && validTime(w.from) && validTime(w.until) &&
-		!now.Before(w.from) && now.Before(w.until) &&
-		!now.Add(time.Duration(limits.DurationSeconds)*time.Second).After(w.until)
+type collectionDecision struct {
+	collectionWindow
+	gitHubPolicy GitHubDiscoveryPolicy
 }
 
-func (g ConsentGate) checkConsent(ctx context.Context, principal CollectionPrincipal, request Request) (collectionWindow, error) {
+func (w collectionWindow) active(now time.Time) bool {
+	return validTime(now) && validTime(w.from) && validTime(w.until) &&
+		!now.Before(w.from) && now.Before(w.until)
+}
+
+func (w collectionWindow) covers(now time.Time, limits Limits) bool {
+	return w.active(now) && !now.Add(time.Duration(limits.DurationSeconds)*time.Second).After(w.until)
+}
+
+func (g ConsentGate) checkConsent(ctx context.Context, principal CollectionPrincipal, request Request) (collectionDecision, error) {
 	if g.authority == nil {
-		return collectionWindow{}, failure(CollectionAuthorityUnavailable, "dependency")
+		return collectionDecision{}, failure(CollectionAuthorityUnavailable, "dependency")
 	}
 
 	consent, err := g.authority.ResolveCollectionConsent(ctx, ConsentLookup{Principal: principal, ConsentRef: request.ConsentRef})
 	if ctx.Err() != nil {
-		return collectionWindow{}, failure(CollectionCheckCancelled, "cancellation")
+		return collectionDecision{}, failure(CollectionCheckCancelled, "cancellation")
 	}
 	if err != nil {
-		return collectionWindow{}, failure(CollectionAuthorityUnavailable, "dependency")
+		return collectionDecision{}, failure(CollectionAuthorityUnavailable, "dependency")
 	}
 	if consent.ActorRef != principal.ActorRef || !consent.MembershipActive || !consent.SourcesAllowed || consent.Revoked ||
 		consent.CurrentPolicyRef != request.PolicyRef || !reflect.DeepEqual(consent.Approved, request) {
-		return collectionWindow{}, failure(CollectionDenied, "authorization")
+		return collectionDecision{}, failure(CollectionDenied, "authorization")
 	}
 
 	window := collectionWindow{consent.ValidFrom, consent.ExpiresAt}
 	if !window.covers(g.now(), request.Limits) {
-		return collectionWindow{}, failure(CollectionDenied, "authorization")
+		return collectionDecision{}, failure(CollectionDenied, "authorization")
 	}
-	return window, nil
+	return collectionDecision{window, consent.GitHubPolicy}, nil
 }
 
 func validateCollectionAttempt(ctx context.Context, actorRef string, selected recovery.Scope, request Request) error {

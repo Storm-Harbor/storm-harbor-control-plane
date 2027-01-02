@@ -48,6 +48,16 @@ For GitHub sources use `NewGitHubAuthorization(collection, access).Check(ctx, pr
 
 The decision covers one source at collection start. Recheck on retries. The live adapter must authenticate delivery, stop replay, enforce approved paths and reauthorize at each bounded read. No installation, repository fetch, token issuance or AI transfer occurs here.
 
+### Development and federation policy
+
+[#89](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/89) requires three independent inputs for the same binding.
+
+1. The trusted inbound adapter supplies `GitHubWorkload` only after verifying native GitHub App workload federation, issuer, audience, freshness, replay controls, protected caller, environment and pinned reusable workflow. This Go type carries only resolved references and decision metadata. Never bind it to a transport payload. Setting the method string cannot authenticate a job.
+2. The consent authority returns the immutable `CollectionConsent.GitHubPolicy` that the human reviewed. The request binds the source revisions. The policy binds the journey intent, environment, paths, federation policy, DR repository and workflow revisions. Use immutable project-local keys for issuer-verified identities and protected policy records. Do not re-resolve historical consent from mutable defaults.
+3. The access authority independently returns `GitHubAccess.CurrentPolicy` for the scoped source. Confirm the private App is owned by that organization, installed there, restricted to read-only access and covered by an active matching policy. Confirm development classification and explicit enrollment from current protected records. An environment name cannot establish either fact.
+
+The three bindings must agree exactly. Only a manual dispatch from a distinct DR repository under the same installation qualifies. The workload must be current both before and after the access lookup. Consent and access must still cover the collection duration. Reject any other authentication method, including a supplied token. The check consumes no credential and implements no OIDC verifier. Keep all records inside the protected control plane and out of AI, logs, Git and evidence exports.
+
 ### Human consent before collection
 
 Delivery [#42](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/42) adds the internal `ConsentGate`. Its caller supplies the canonical human actor and effective scope from an authenticated inbound boundary. The gate validates the request against that scope before consulting the authority. Its lookup carries the actor, organization, project and consent reference. The authority reads current membership, policy, selected source permissions and the approved request under the same scope.

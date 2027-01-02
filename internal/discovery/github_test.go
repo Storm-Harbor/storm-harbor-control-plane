@@ -18,13 +18,26 @@ func (f gitHubAccessFunc) ResolveGitHubAccess(ctx context.Context, lookup GitHub
 func gitHubFixture() (Request, CollectionPrincipal, CollectionConsent, GitHubTarget, GitHubAccess) {
 	request, actor, consent, _ := consentFixture()
 	source := request.Sources[0]
+	policy := GitHubDiscoveryPolicy{
+		JourneyRef: "restore-check", JourneyRevision: strings.Repeat("c", 40),
+		EnvironmentRef: "dev", PathPolicyRef: "dev-manifests", AppPolicyRef: "discovery-dev",
+		Caller:    GitHubRepository{HostRef: "git-host", AppID: 1, InstallationID: 2, OwnerID: 3, RepositoryID: 10},
+		CallerRef: "protected-dispatch", CallerRevision: strings.Repeat("d", 40),
+		ReusableRef: "collect", ReusableRevision: strings.Repeat("e", 40),
+	}
+	consent.GitHubPolicy = policy
 	target := GitHubTarget{
 		Repository:  GitHubRepository{HostRef: "git-host", AppID: 1, InstallationID: 2, OwnerID: 3, RepositoryID: 4},
 		SourceAlias: source.Alias, Revision: source.Revision,
+		Workload: GitHubWorkload{
+			Policy: policy, Method: "github-app-workload-federation", Event: "workflow_dispatch",
+			ValidFrom: consent.ValidFrom, ExpiresAt: consent.ValidFrom.Add(time.Minute),
+		},
 	}
 	grant := GitHubAccess{
 		Lookup:     GitHubAccessLookup{Principal: actor, ConsentRef: request.ConsentRef, PolicyRef: request.PolicyRef, Source: source},
 		Repository: target.Repository, InstallationActive: true, RepositorySelected: true,
+		CurrentPolicy: policy, FederationPolicyActive: true, PrivateReadOnlyApp: true, DevelopmentEnrolled: true,
 		ContentsReadable: true, RevisionAllowed: true,
 		ValidFrom: consent.ValidFrom, ExpiresAt: consent.ExpiresAt,
 	}

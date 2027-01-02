@@ -49,7 +49,7 @@ Start with `harbor-disaster-recovery` when teams share readers and ownership. Pu
 | `harbor-disaster-recovery-webshop` | Checkout, inventory and order exercises |
 | `harbor-disaster-recovery-platform` | Shared identity, network and infrastructure exercises |
 
-These names are conventions. Register each repository by verified installation, owner and repository IDs. Authorize the project, journey, revision, sources, target, approvers and evidence audience separately. A single shared App installation can serve the organization. Never give a caller an organization-wide token just because the installation can see many repositories.
+These names are conventions. Register each repository by verified installation, owner and repository IDs. Authorize the project, journey, environment, revision, sources, target, approvers and evidence audience separately. Each caller requires a [native federation policy](github-execution.md#mandatory-workload-identity). Separate private Apps when permissions or repository audiences differ. Never grant organization-wide access because an installation can see many repositories.
 
 A department can strengthen a mandatory baseline. For example, a 24-hour recovery time ceiling allows Finance to require 30 minutes. A 48-hour override fails. An unresolved baseline, incompatible placement rules or an invalid signature blocks the affected run. Record the baseline revision and effective policy digest with the approval. Reapprove material changes. No commercial exception can disable identity, privacy, isolation or human decision controls.
 

@@ -6,8 +6,8 @@ This extends [Stage 04A and Stage 07](../SPECS-CONTROL-PLANE.md) under [Journey 
 
 ## Customer journey
 
-1. **Select Git sources.** Choose the App installation, permitted repositories, immutable revisions and path classes. Terraform, deployment manifests, workflows and runbooks help identify declared services and dependencies. Read permission does not authorize model egress, shell execution or access to every repository.
-2. **Approve a discovery session.** Select cloud accounts/projects, environments, regions and Kubernetes namespaces through private bindings. Inspect the requested read permissions, data classes/destination, runner placement, collection window, byte/resource limits and retention before an authenticated human consents.
+1. **Choose one environment and its Git sources.** Select the project and journey, then choose the App installation, permitted repositories, immutable revisions and path classes. Terraform, deployment manifests, workflows and runbooks help identify declared services and dependencies. Read permission does not authorize model egress, shell execution or access to every repository.
+2. **Approve a discovery session.** Resolve any permitted cloud accounts, regions and Kubernetes namespaces through private bindings for this environment. Inspect read permissions, data classes, destination, runner placement, collection window, byte and resource limits and retention before an authenticated human consents.
 3. **Run an isolated temporary collector.** A pinned Go job uses a dedicated read-only identity in an allowed runner or customer environment. It parses selected files as data and queries only admitted provider metadata. It does not execute repository scripts, initialize Terraform providers, apply state, read secret values, download backups or change resources.
 4. **Inspect evidence and gaps.** Correlate desired Git state, authoritative managed-state references where permitted, observed resources and backup metadata. Keep source revision, observation time, completeness and provenance. Distinguish declared, observed, inferred and unknown; a failed/denied/partial query never proves a resource absent or healthy.
 5. **Discuss a proposal with Maya.** Admit only eligible technical inputs before any Maya model, retrieval, memory or logs. Maya explains dependencies, drafts a journey and asks about missing recovery objectives, target, region, lifetime, budget and policy. Do not invent these decisions or assume a backup can be restored.
@@ -15,17 +15,33 @@ This extends [Stage 04A and Stage 07](../SPECS-CONTROL-PLANE.md) under [Journey 
 
 The outcome is a reviewable starting journey, not a promise of complete automatic discovery. A Git-only onboarding remains useful and labels unobserved infrastructure unknown. Without eligible AI input, local deterministic collection and human/manual authoring remain available; there is no unapproved provider fallback.
 
+## Start with one environment
+
+Take an existing service with a database. Define the journey once, for example `isolated-restore`. Enroll only its development environment. The team can stop there indefinitely. No inventory of the other environments is needed.
+
+| Environment | Initial decision | What changes on enrollment |
+| --- | --- | --- |
+| Development | Eligible for read-only planning after approval | Pin the approved discovery intent, source revisions, path policy and caller. Propose a disposable sandbox with synthetic data. |
+| QA | No discovery or execution | Review its own dependencies, objectives, access and evidence rules before selecting it. |
+| Production | No discovery or execution | Require separate review and explicit enrollment. An exercise would need an isolated destination with no production writes or traffic changes. |
+
+These are example names. A trusted registry classifies the environment. The first implementation accepts only an explicitly enrolled development binding. It never infers authority from a folder, label, branch, YAML override or missing value. If only a manifest exists, mark its contents as declared and leave runtime observations unknown.
+
+Each decision binds one project, journey revision and source environment. When creating a new journey, pin the initial reviewed discovery intent before drafting its steps. Keep the exercise destination separate. Reassess identities, state, limits, RTO, RPO, dependencies, evidence access and retention for each environment. Sharing a journey template transfers no grants or approvals. Changing the environment or an approved binding requires a new decision.
+
+The first planned result is a draft PR. For example, propose a preventive check of backup integrity and access isolation, a synthetic database restore, a business check, evidence and cleanup. Ask for missing objectives. The collector keeps the company's files, code, observations and identifiable derivatives inside its protected boundary. Only approved original declarations and logical references belong in the DR repository. Review and execution remain separate.
+
 ## How a selected repository is checked
 
 Imagine two projects that both use the alias `app-source`. They can even point to the same commit in two different repositories. Approval for the first project covers only its own repository. The second project needs its own approval.
 
 The internal [GitHub authorization check](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/66) verifies the actor's current project membership and the exact human-approved request. A separate authority must resolve the approved host, App, installation, owner, repository and commit. If the repository changes hands, the installation loses access or the consent window becomes too short, the check denies collection. Each attempt starts with a fresh decision.
 
-This behavior is tested with synthetic inputs. Connecting a live GitHub App still requires authenticated delivery, replay protection, current private bindings, path restrictions and a read-only collector. Keep installation details and credentials out of journey YAML.
+The [development policy check](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/89) compares the verified workload's binding against both the human-approved binding and the current policy. A DEV approval cannot authorize QA on the same commit. These checks use synthetic inputs. Connecting a live GitHub App still requires authenticated delivery, replay protection, current private bindings, path restrictions and a read-only collector.
 
 ## Temporary access and independent identities
 
-The planned default is to install the shared Storm Harbor App on selected repositories. Customers do not need to register an App. For cloud or vault discovery through GitHub Actions, the customer must configure [OIDC trust](../architecture/github-execution.md#mandatory-workload-identity) for a dedicated read-only job. If the provider cannot verify that identity, use an approved broker or leave the source unobserved. Never paste credentials into a journey. A customer-owned private App is optional and requires native OIDC when a workflow acts as the App.
+Use [GitHub App workload federation with a policy](../architecture/github-execution.md#first-discovery-policy). For this pilot, the organization owns and installs a private read-only App on selected repositories. Its policy trusts a specific caller on a protected branch, the approved event and the protected development environment. Supply no tokens or keys. If the policy cannot be verified, stop. A cloud or vault requires separate recipient-specific OIDC trust and consent.
 
 IAM defines permitted operations/resources. Workload identity authenticates the collector; a supported federation/token exchange supplies temporary credentials. Establish the initial trust and minimal roles through the customer's administrator and reviewed infrastructure owner. Generating bootstrap instructions does not apply them or grant permissions automatically.
 
@@ -77,11 +93,15 @@ The current offline CLI accepts `RecoveryConfiguration` only. It has no import/d
 ```text
 harbor-disaster-recovery/
   .github/workflows/exercise-example-service.yml
+  projects/example-service/configurations/dev/restore-check.yaml
   projects/example-service/journeys/isolated-restore/
     journey.yaml
+    environments/dev.yaml
     terraform/main.tf
     terraform/variables.tf
 ```
+
+Only the configuration file uses the released `RecoveryConfiguration` contract. The proposed journey and environment files hold reusable steps and logical references respectively. Do not add `spec.environment` or `spec.journey` to the current alpha schema.
 
 - The **control plane** owns the versioned reusable workflows and Go execution code for authorized discovery, planning, approval verification, exercise execution, evidence and cleanup. Application repositories supply deployable artifacts, interfaces and business acceptance criteria. One criterion could check that a synthetic record written before backup can be retrieved after restore.
 - The **App** turns a structured proposal and reviewed inputs into YAML and, for supported Terraform exercises, HCL under the journey directory. It renders and validates approved templates with bounded inputs and refers to authorized infrastructure modules at immutable revisions. If a separate caller is needed, the App generates it under `.github/workflows/` and pins the shared workflow to a full commit SHA. A journey with an approved existing target can refer to it directly. [GitHub workflow reuse](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows)

@@ -185,7 +185,8 @@ The planned public registry is `ghcr.io/storm-harbor`. The [local CLI image guid
 
 ## Essential guardrails
 
-- ephemeral identity through GitHub OIDC and Workload Identity Federation;
+- [GitHub App workload federation with a matching policy](docs/architecture/github-execution.md#mandatory-workload-identity) for every workflow acting as an App, with no supplied token or signing key
+- [one environment per discovery decision](docs/getting-started/assisted-onboarding.md#start-with-one-environment), starting with development only
 - no private keys in snapshots, repositories, or evidence;
 - real targets subject to an approval environment and organizational policy;
 - immutable source, allowlist, disposable labels, and cost/change limits;

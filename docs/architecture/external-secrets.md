@@ -7,7 +7,7 @@
 1. Establish the authenticated installation/workload and effective organization/project scope independently of YAML.
 2. Validate the declaration, actual source/target, current policy and approved immutable plan.
 3. For GitHub Actions, enforce [mandatory OIDC](github-execution.md#mandatory-workload-identity) on hosted and self-hosted runners. Present a fresh token for the intended provider, vault or approved broker. Validate the job and independently resolve its authorized installation and project.
-4. Exchange it for the minimum permission for this operation and resource. When direct federation cannot enforce the policy, require a customer-controlled broker that validates the job first. Otherwise deny access. Never retry with static credentials or an ambient runner identity.
+4. Exchange it for the minimum permission for this operation and resource. A customer-controlled broker may verify a separate cloud or vault request. It cannot replace native GitHub App federation. Deny access if the required policy cannot be enforced. Never retry with static credentials or an ambient runner identity.
 5. Resolve only the authorized secret/version/purpose, use it for the bounded step and revoke/expire access promptly. Prefer dynamically generated database credentials when the actual database/vault integration supports them.
 6. Record an allowlisted audit outcome and non-sensitive binding/version provenance. Never record secret bytes, raw provider errors, prompts containing credentials or unrestricted environment dumps.
 
@@ -19,7 +19,7 @@ Prefer direct use in process memory; zero/bound temporary material where practic
 
 If a secret cannot leave the customer's environment, the sensitive step runs on an isolated customer runner with local vault access. Only approved sanitized outcomes leave that boundary. A private runner must not run untrusted repository content with its privileged workload identity.
 
-The App signing key and bootstrap/emergency identities are also sensitive credentials, even though they are not declared in recovery YAML. Separate their storage/rotation from ordinary job access. Repository/workflow compromise must not independently change the vault trust policy, approve a privileged restore or overwrite trusted backups.
+Keep bootstrap and emergency identities outside ordinary job access. Never expose an App signing key to a workflow or use it to bypass a missing federation policy. Repository or workflow changes alone must never change vault trust, approve a privileged restore or overwrite trusted backups.
 
 ## Survive the modeled failure
 
