@@ -28,6 +28,9 @@ import (
 //go:embed 001_project_memberships.sql
 var membershipSchema string
 
+//go:embed 002_discovery_replays.sql
+var replaySchema string
+
 const postgresImage = "docker.io/library/postgres@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58"
 
 type recordingConsent struct {
@@ -46,7 +49,7 @@ func (c *recordingConsent) ResolveCollectionConsent(_ context.Context, lookup di
 func TestPostgresMembershipGatesConsent(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
 	defer cancel()
-	admin, reader := startMembershipDatabase(t, ctx)
+	admin, reader, _ := startDiscoveryDatabase(t, ctx)
 	_, err := reader.ExecContext(ctx, `UPDATE storm_discovery.project_memberships SET discovery_allowed = true`)
 	if errorSQLState(err) != "42501" {
 		t.Fatalf("test reader must have SELECT-only access, got %v", err)
@@ -104,7 +107,71 @@ func TestPostgresMembershipGatesConsent(t *testing.T) {
 	}
 }
 
-func startMembershipDatabase(t *testing.T, ctx context.Context) (*sql.DB, *sql.DB) {
+func TestPostgresConsumesDispatchOnce(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
+	defer cancel()
+	admin, reader, writer := startDiscoveryDatabase(t, ctx)
+	d, j := [32]byte{1}, [32]byte{2}
+	until := time.Now().UTC().Add(5 * time.Minute)
+	if ok, err := NewReplayStore(reader).Consume(ctx, d, j, until); ok || err != errReplayUnavailable {
+		t.Fatal("membership reader can insert")
+	}
+	for _, sql := range []string{"SELECT * FROM storm_discovery.consumed_dispatches", "DELETE FROM storm_discovery.consumed_dispatches", "SELECT * FROM storm_discovery.project_memberships"} {
+		if _, err := writer.ExecContext(ctx, sql); errorSQLState(err) != "42501" {
+			t.Fatal("unexpected writer privilege")
+		}
+	}
+	const parallel = 12
+	type result struct {
+		won bool
+		err error
+	}
+	start := make(chan struct{})
+	results := make(chan result, parallel)
+	for range parallel {
+		go func() {
+			<-start
+			won, err := NewReplayStore(writer).Consume(ctx, d, j, until)
+			results <- result{won, err}
+		}()
+	}
+	close(start)
+	wins := 0
+	for range parallel {
+		r := <-results
+		if r.err != nil {
+			t.Errorf("consume failed: %v", r.err)
+		}
+		if r.won {
+			wins++
+		}
+	}
+	if wins != 1 {
+		t.Fatalf("got %d successful reservations", wins)
+	}
+	fresh := [32]byte{3}
+	store := NewReplayStore(writer)
+	for _, tc := range []struct {
+		d, j     [32]byte
+		deadline time.Time
+		want     bool
+	}{
+		{fresh, j, until, false}, {d, fresh, until, false},
+		{fresh, fresh, until.Add(-time.Hour), false}, {fresh, fresh, until.Add(time.Hour), false},
+		{fresh, fresh, until, true},
+	} {
+		ok, err := store.Consume(ctx, tc.d, tc.j, tc.deadline)
+		if err != nil || ok != tc.want {
+			t.Fatalf("reservation %v, %v", ok, err)
+		}
+	}
+	var rows int
+	if err := admin.QueryRowContext(ctx, "SELECT count(*) FROM storm_discovery.consumed_dispatches").Scan(&rows); err != nil || rows != 2 {
+		t.Fatal("unexpected retained row count")
+	}
+}
+
+func startDiscoveryDatabase(t *testing.T, ctx context.Context) (*sql.DB, *sql.DB, *sql.DB) {
 	t.Helper()
 	isolation, err := testnetwork.New(ctx)
 	if err != nil {
@@ -149,7 +216,12 @@ func startMembershipDatabase(t *testing.T, ctx context.Context) (*sql.DB, *sql.D
 	execSQL(t, ctx, admin, `CREATE ROLE discovery_reader LOGIN PASSWORD '`+readerPassword+`'`)
 	execSQL(t, ctx, admin, `GRANT USAGE ON SCHEMA storm_discovery TO discovery_reader;
 	    GRANT SELECT ON storm_discovery.project_memberships TO discovery_reader`)
-	return admin, openTestDatabase(t, connection(host, mapped, "discovery_reader", readerPassword))
+	execSQL(t, ctx, admin, replaySchema)
+	writerPassword := rand.Text()
+	execSQL(t, ctx, admin, `CREATE ROLE replay_writer LOGIN PASSWORD '`+writerPassword+`'`)
+	execSQL(t, ctx, admin, `GRANT USAGE ON SCHEMA storm_discovery TO replay_writer;
+        GRANT INSERT ON storm_discovery.consumed_dispatches TO replay_writer`)
+	return admin, openTestDatabase(t, connection(host, mapped, "discovery_reader", readerPassword)), openTestDatabase(t, connection(host, mapped, "replay_writer", writerPassword))
 }
 
 func openTestDatabase(t *testing.T, url string) *sql.DB {

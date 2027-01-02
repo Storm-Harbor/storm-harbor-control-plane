@@ -58,6 +58,14 @@ The decision covers one source at collection start. Recheck on retries. The live
 
 The three bindings must agree exactly. Only a manual dispatch from a distinct DR repository under the same installation qualifies. The workload must be current both before and after the access lookup. Consent and access must still cover the collection duration. Reject any other authentication method, including a supplied token. The check consumes no credential and implements no OIDC verifier. Keep all records inside the protected control plane and out of AI, logs, Git and evidence exports.
 
+### Single-use inbound adapter
+
+Use `githubactions.Verifier.Check` from [#91](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/91) before the domain decision. It obtains a signed assertion through the trusted job source. Never decode a dispatch, issuer key set or policy from user input. An authoritative dispatcher must resolve the verified human, exact issuer subject, actor ID, caller and workflow pins, environment protection, policy, selected source and request into an immutable record. Assign an independent random 32-byte challenge per approval. Do not reuse the challenge across bindings.
+
+The pilot accepts RS256 from the GitHub Actions issuer, a single exact discovery audience, whole-second time claims, string IDs and the protected branch claim. Both the dispatch window and assertion lifetime are capped at ten minutes. Supply a trusted, expiring issuer key snapshot. Reject unknown keys. Never use assertion-supplied key endpoints. A production key source must independently authenticate the issuer, refresh its keys, handle rotation and stop on stale or uncertain trust.
+
+The [PostgreSQL replay adapter](postgres/README.md) consumes the challenge and issuer-scoped assertion identifier before confirmation. The native policy authority must independently resolve the protected record by digest and confirm current native GitHub App federation for that caller, policy, run and attempt. A job identity alone cannot do this. The domain authorization checks consent and current bindings again. The adapter returns only the outcome. Trusted dispatch, issuer refresh, job identity acquisition and native App confirmation are still separate runtime dependencies.
+
 ### Human consent before collection
 
 Delivery [#42](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/42) adds the internal `ConsentGate`. Its caller supplies the canonical human actor and effective scope from an authenticated inbound boundary. The gate validates the request against that scope before consulting the authority. Its lookup carries the actor, organization, project and consent reference. The authority reads current membership, policy, selected source permissions and the approved request under the same scope.

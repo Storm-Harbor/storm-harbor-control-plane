@@ -12,6 +12,7 @@ Parent: [Journey #35](https://github.com/Storm-Harbor/storm-harbor-control-plane
 - Keep knowledge, repository access, egress, tools, evidence and secret bindings private and scoped. AI cannot self-approve, broaden permissions, silently switch providers or acquire unrestricted tools.
 - Generate reviewable onboarding proposals from selected Git declarations plus explicitly authorized infrastructure metadata. Temporary read-only collection, proposal writing and recovery execution have separate capabilities.
 - Bind [federated discovery #89](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/89) to one explicitly enrolled environment and a matching native GitHub App workload policy. Start with development only. No supplied credentials or inherited approvals. A human reviews the first exercise draft before any separate execution decision.
+- Verify [one use per approved attempt #91](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/91) with an audience specific to discovery and shared replay protection. Require independent native App proof. Preserve the separation between job identity, human consent and later permissions.
 - Enforce Maya's no-sensitive-data admission policy before any model/tool/RAG/memory/log boundary, including local models. Human consent cannot waive it; uncertain eligibility denies and pseudonyms alone are not anonymity.
 
 ## Initial delivery and acceptance

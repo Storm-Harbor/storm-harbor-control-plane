@@ -32,7 +32,7 @@ jobs:
           cache: true
       - name: Check formatting and static analysis
         run: |
-          test -z "$(gofmt -l cmd/storm/*.go cmd/storm-package/*.go internal/cli/*.go internal/discovery/*.go internal/discovery/postgres/*.go internal/release/*.go test/acceptance/*.go)"
+          test -z "$(gofmt -l cmd/storm/*.go cmd/storm-package/*.go internal/cli/*.go internal/discovery/*.go internal/discovery/githubactions/*.go internal/discovery/postgres/*.go internal/release/*.go test/acceptance/*.go)"
           go vet ./...
           go mod verify
           go mod tidy -diff
@@ -48,7 +48,7 @@ jobs:
         run: go test -count=1 ./...
       - name: Isolated PostgreSQL membership acceptance
         if: runner.os == 'Linux'
-        run: go test -tags postgres_integration -count=1 -run '^TestPostgresMembershipGatesConsent$' ./internal/discovery/postgres
+        run: go test -tags postgres_integration -count=1 -run '^TestPostgres(MembershipGatesConsent|ConsumesDispatchOnce)$' ./internal/discovery/postgres
       - name: Check the original Go coverage profile
         if: runner.os == 'Linux'
         run: bash scripts/check-go-coverage.sh
