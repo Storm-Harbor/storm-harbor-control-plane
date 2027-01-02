@@ -6,7 +6,7 @@
 
 1. A reviewed commit, manual request, approved event or bounded schedule identifies the configuration repository and immutable commit.
 2. The integration validates the event, installation and repository access. Future webhook handling must verify signatures, deduplicate deliveries and resist replay; event payloads do not establish product authorization.
-3. A GitHub Actions workflow runs an immutable Go executor release with minimum job permissions. The integration uses short-lived installation tokens. Only the protected signing service can use and rotate the shared App key.
+3. A GitHub Actions workflow runs an immutable Go executor release with minimum job permissions. A dedicated job authenticates as an App through a matching GitHub workload federation policy. Stop if the policy or exchange is unavailable.
 4. An identity adapter establishes organization/project scope from authenticated installation membership and policy. The executor validates YAML against that independently established context.
 5. The run reads authorized provider/backup state, plans, obtains independent approval, requests scoped temporary credentials, executes bounded phases and stores sanitized evidence.
 
@@ -14,28 +14,42 @@ An installation token for reading a repository, a GitHub Actions `GITHUB_TOKEN`,
 
 ## Mandatory workload identity
 
-**Required design for Stages 04–06. Implementation and live verification are pending.** Each organization installs the same Storm Harbor GitHub App once and selects its repositories. Each authorized recovery repository can contain many projects and journeys. A sibling department needs its own grant even under the same installation. Each request still needs an independent check of the installation, organization, project, repository and approved revision. The repository name alone grants no access.
+**Required design for Stages 04–06, updated 2 January 2027.** Every workflow acting as a GitHub App requires native [GitHub App workload federation](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/workload-federation-in-github-apps) and an explicit matching policy. Start with one organization's private read-only App and one [development environment](../getting-started/assisted-onboarding.md#start-with-one-environment). The internal decision is tested with synthetic inputs. Live identity verification and exchange remain pending.
 
 | Access path | Required proof and limit |
 | --- | --- |
-| Shared App, the default | The integration service authenticates as the App and issues a [short-lived installation token](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app) restricted to the authorized repository IDs and permissions. A job requesting access must first prove its identity to that service with OIDC. No customer registers a second App for this path. |
-| Customer-owned private App, optional | A workflow acting as this App must use [native GitHub App federation](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/workload-federation-in-github-apps). Require a matching policy before obtaining an installation token. Disable this path if the exchange is unavailable. |
+| Discovery App | The organization owns and installs a private App with only the required read permissions on selected repositories. Verify its federation policy, current installation, scope and human consent independently. |
+| Proposal or execution App | A separate identity and policy must be qualified for each different privilege. The discovery App cannot publish a draft or run an exercise. |
+| Shared cross-organization App | Ineligible for this workflow. A service, broker or key cannot substitute for the native App policy. |
 | Cloud or vault | The job obtains a separate OIDC token for the exact recipient. The provider or a customer-approved broker verifies it and grants only the authorized step's temporary permissions. An installation token cannot authorize cloud access. |
 
 GitHub currently limits native App federation to organization-owned private Apps installed only on the owning account. The feature is in public preview. Its [trust policy](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/creating-a-workload-federation-policy-for-a-github-app) matches the **top-level caller**. For example, trust the reviewed dispatch workflow in the customer's recovery repository on one protected branch, with an explicit event and protected environment. Pin the reusable Storm Harbor workflow by full commit SHA. A different caller using that same reusable workflow must be denied.
 
+The operator supplies **no token or key**. GitHub Actions produces a short-lived OIDC assertion for the GitHub audience. GitHub evaluates the App policy and can issue [temporary installation access](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app) for repository APIs. Keep exchange material in memory in the trusted adapter. Never accept a supplied token, use an ambient runner credential, store a private key or fall back to another authentication method. A policy can authorize the full permissions of the App. Limit the installation itself and review **all** its policies for alternate access paths.
+
+### First discovery policy
+
+| Check | Required match |
+| --- | --- |
+| GitHub policy | One top-level workflow in the private DR repository on one protected branch. Require `workflow_dispatch` and the protected development environment. Restrict changes to the caller and require independent environment approval. |
+| Verified job | Trusted GitHub Actions issuer, exact audience for the recipient, valid time window and replay protection. Match immutable owner and repository IDs, caller and pinned reusable workflow identities and revisions. |
+| Current enrollment | Same host, App, installation and account as the selected source. Separate caller and source repositories. One authorized project, journey revision, environment and path policy. Verify that the entire App is read-only. |
+| Decision | Compare the verified workload with both the original human decision and current policy. Deny missing or changed bindings, including a different environment on the same commit. Recheck before each read. |
+
+GitHub policies trust callers. They do not enforce a particular folder, business purpose or human decision. Apply the narrower restrictions in the collector. Keep development sources separate if the installation would otherwise expose disallowed data.
+
 ### One App across organizations
 
-Organizations A and B can install the [same public GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/making-a-github-app-public-or-private) on selected private repositories. Public visibility applies to App registration. Each installation has its own permissions and repository selection.
+**Future compatibility case only.** Organizations A and B can install the [same public GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/making-a-github-app-public-or-private) on selected private repositories. This installation model cannot meet the native workflow federation requirement today. Keep it disabled for privileged jobs until support and isolation are independently proven.
 
-Suppose both organizations have a private `harbor-disaster-recovery` repository and a journey called `restore-db`. When A starts its journey, the service must verify A's job identity, resolve the installation from trusted owner and repository IDs, and check current membership, consent and scope. Only then may it request an [installation token](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation) for A's permitted repositories and operations. A caller-supplied installation ID, shared workflow, matching alias or membership in both organizations cannot select B.
+Suppose both organizations have a private `harbor-disaster-recovery` repository and a journey called `restore-db`. For A, resolve the installation from trusted owner and repository IDs and check A's workload, current membership, consent and scope. A caller-supplied installation ID, shared workflow, matching alias or membership in both organizations cannot select B.
 
 If a drill involves both organizations, require a separately authorized job in each, with its own approval, installation, provider trust and evidence boundary. Never relay tokens, private source or customer data between them. Deny missing or conflicting bindings before issuing a token or reading a repository. Test that removing A's installation stops new access for A while B remains isolated and operational.
 
 ### Conditions for a privileged job
 
 1. Grant `id-token: write` only to a dedicated job that needs the exchange. Keep offline checks credential-free. Protect workflow edits with independent review. Pin every action and never run untrusted source, pull request code or generated scripts in the credentialed job. Use isolated, disposable runners for private access.
-2. Verify the signed token using trusted issuer keys, exact issuer and audience, validity interval and replay controls. Match immutable repository and owner IDs, approved event, protected ref, environment and caller against customer policy. For [reusable workflows](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-with-reusable-workflows), verify both the caller (`workflow_ref`) and the pinned implementation (`job_workflow_ref`). Require a trusted broker for provider checks that cannot be enforced directly. Deny access if trust is incomplete. Never fall back to personal tokens, signing keys or credentials already on a runner.
+2. Verify signed identity against the policy above. For [reusable workflows](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-with-reusable-workflows), verify both the caller (`workflow_ref`) and the pinned implementation (`job_workflow_ref`). A trusted broker may enforce separate cloud or vault policy only. Deny access if trust is incomplete.
 3. Recheck installation access, membership and consent before each grant. Separate read-only discovery, proposal publication and execution. A workflow trusted as a private App can exercise all its permissions. Use separate private Apps when permissions differ. Never let a discovery job mint a write token.
 4. Require a human decision bound to the actor, plan digest, target, actions, limits, policy and expiry before execution. Recheck before each effect. Stop on revocation, expiry or material change until a new decision. AI receives no tokens or signing material and cannot authorize a grant.
 5. Test denial for the wrong caller, organization, project, audience or target, reused tokens, expired approval and cancelled jobs. Verify that no unauthorized read or change occurred. Keep sanitized outcomes only. Test the [independent emergency path](external-secrets.md#survive-the-modeled-failure) separately when GitHub is unavailable.

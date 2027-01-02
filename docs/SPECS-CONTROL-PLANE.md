@@ -11,7 +11,7 @@ The current planning delivery is [documentation #9](https://github.com/Storm-Har
 An organization describes recovery intent in its own private repository. Storm Harbor validates that intent, discovers authorized state, builds a frozen plan, obtains the required approval and executes bounded recovery phases in the organization's permitted environment. It verifies service/data outcomes and retains evidence outside the failure domain.
 
 - Organizations, projects, repositories, infrastructure and knowledge stay private by default.
-- [Mandatory federated workload identity](architecture/github-execution.md#mandatory-workload-identity) applies to privileged GitHub Actions jobs, including read-only discovery. Each organization can install the shared App. No permanent customer cloud credentials or App signing keys belong in workflows.
+- [Mandatory federated workload identity](architecture/github-execution.md#mandatory-workload-identity) applies to privileged GitHub Actions jobs, including read-only discovery. Every workflow acting as an App needs a matching native federation policy. No customer-supplied tokens, App keys or fallback credentials.
 - GitHub holds reviewed desired state. Cloud APIs, Terraform state backends, backup stores, vaults and evidence stores retain authority over their own domains.
 - The design is independent of cloud, identity provider, AI provider and a mandatory Kubernetes installation.
 - AWS, Azure, DigitalOcean, Oracle Cloud Infrastructure and GCP are adapter targets. Cross-cloud recovery requires tested source-to-target compatibility.
@@ -239,6 +239,8 @@ First source slice: [Journey #11](https://github.com/Storm-Harbor/storm-harbor-c
 
 - [ ] Support [one or several private recovery repositories](architecture/editions-and-governance.md#one-organization-several-recovery-repositories) in one organization. Use `harbor-disaster-recovery` for a shared audience or `harbor-disaster-recovery-<department>` for independent readers. In the latter model an unsuffixed baseline repository is optional.
 - [ ] Bind each repository by verified installation, owner and repository IDs. Require separate project and journey grants, targets, approvers, runner privileges and evidence audiences. Deny a substituted repository even with the same project alias and commit.
+- [ ] Reuse a journey definition across [independently enrolled environments](getting-started/assisted-onboarding.md#start-with-one-environment). Resolve exactly one source environment per decision. Start with development only. No implicit QA or production enrollment, discovery or promotion.
+- [ ] Separate objectives, dependencies, identities, paths, workspace, state, evidence access and retention per environment. Verify an isolated exercise destination independently of the source before planning effects. Reject aliases resolving to the same underlying resources.
 - [ ] Confirm repository owners, effective product scope, branch protection/review rules and the selected source-repository allowlist.
 - [ ] Add synthetic starting configurations and customer-owned runbooks/policies. Real adopter names, project IDs and bindings remain private; public templates stay synthetic.
 - [ ] For the Signal Echo reference pilot, keep its application/infrastructure repositories independently owned and pin only the explicitly authorized workload versions and synthetic fixture contract. The reference does not select or create an adopter's private recovery repository automatically.
@@ -257,9 +259,10 @@ Suggested multi-project layout for any one recovery repository. See the [generat
 harbor-disaster-recovery/
   recovery/policies/          # reviewed policies and pinned baseline references
   projects/<project>/
-    configurations/           # versioned declarations
+    configurations/dev/       # only the enrolled environment
     journeys/<journey>/
       journey.yaml            # dependencies and exercise objectives
+      environments/dev.yaml   # proposed logical references, no access grant
       terraform/              # optional generated files for isolated exercises
   docs/ownership.md
   docs/emergency-access.md    # procedure and aliases, never emergency keys
@@ -269,16 +272,16 @@ harbor-disaster-recovery/
 
 ### Stage 04 — GitHub App and trusted scope
 
-**Outcome:** each organization installs the shared Storm Harbor GitHub App on selected repositories. Registering a customer-owned private App is optional. The [mandatory identity controls](architecture/github-execution.md#mandatory-workload-identity) apply before any privileged job can access a customer system.
+**Outcome:** each workflow acting as an App meets the [native federation policy](architecture/github-execution.md#mandatory-workload-identity) before accessing a customer system. The first discovery pilot requires a private read-only App owned and installed by the same organization.
 
-- [ ] Define App hosting/ownership, organization installation, selected-repository permissions, token lifetime, key storage/rotation and uninstall behavior.
-- [ ] Keep the shared App signing key in a protected signing service. Bind each installation to one verified organization and narrow each short-lived token to approved repository IDs and permissions. Never pass the key to workflows.
-- [ ] For an optional customer-owned private App, require native GitHub Actions OIDC federation for workflows acting as that App. Restrict each top-level caller, branch, environment and event. Reject unsupported exchanges and prohibit key or personal-token fallback.
+- [ ] Verify owner, installation, selected repositories, read-only App permissions and every federation policy. Review the top-level caller, protected branch, protected environment and event. Verify the pinned reusable workflow separately.
+- [ ] Connect the [environment decision in #89](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/89) to live workload verification and a current private authority. Deny stale, revoked, changed or absent policies before source access. Prove that QA and production remain inaccessible from development.
+- [ ] Require native OIDC exchange at runtime. Reject supplied credentials and all fallback paths. Keep the GitHub-generated ephemeral credentials inside the trusted adapter and out of configuration, artifacts, AI and logs.
 - [ ] Authenticate webhook delivery, validate signature/timestamp/delivery identity as applicable, deduplicate and resist replay before scheduling work.
 - [ ] Resolve effective organization/project scope through authenticated installation identity plus authoritative membership/policy; YAML is never the authority.
 - [ ] Separate installation tokens, `GITHUB_TOKEN`, workflow OIDC identity, human approval and provider/vault authorization.
 - [ ] Connect the [selected repository check](https://github.com/Storm-Harbor/storm-harbor-control-plane/issues/66) to verified GitHub App identity and a current private binding authority. Prove removal, revocation, conflicting scope and commit denial before any repository read in an isolated installation.
-- [ ] Test [one shared App in two organizations](architecture/github-execution.md#one-app-across-organizations) with a common actor, identical journey aliases and concurrent context switches. Require independent installations, approvals, jobs and grants. Reject a substituted installation ID before any read and prove that revoking one installation leaves the other isolated.
+- [ ] Prove two-organization isolation with independent private Apps and colliding aliases. Reject substituted installations before any read. Revoking one installation must leave the other isolated. Keep [one shared App across organizations](architecture/github-execution.md#one-app-across-organizations) ineligible until native policy support is available and qualified.
 - [ ] Document actual installation/onboarding steps only when the App endpoint and operational ownership exist.
 
 **Exit:** a selected private repository triggers only its authorized, auditable work; uninstall/revocation prevents new access. There is no mandatory corporate identity service.
@@ -287,7 +290,9 @@ harbor-disaster-recovery/
 
 ### Stage 04A — Opt-in assisted analysis and journey drafting
 
-**Outcome:** after explicit human organization/project opt-in, Maya or a selected conforming agent analyzes authorized repository revisions and proposes recovery manifests and journey outlines in the private recovery repository. A human validates the proposals; the bot does not apply them or fetch recovery secrets.
+**Outcome:** a customer-controlled collector inspects authorized revisions locally after explicit human opt-in. Maya or an approved alternative may advise on reviewed synthetic or generic non-identifying patterns only. The local renderer resolves private references. A human validates the proposed journey and exercise.
+
+- [ ] First milestone after the identity checks: prepare one reviewable development-only draft for an existing workload. Include preventive cybersecurity checks, synthetic business checks, recovery objectives, unresolved decisions and cleanup. Prove the deterministic path before a connected assistant. Opening or merging a draft grants no execution authority.
 
 - [ ] Publish the scoped analysis/proposal contract separately from `RecoveryConfiguration`; the current alpha does not accept an AI profile under `spec.ai`.
 - [ ] Offer Maya as the default adapter and let each project explicitly confirm it, choose planned Copilot, OpenAI Codex, Claude Code or a conforming customer-owned integration, or disable AI. Agent selection is separate from model/provider/reasoning selection; none is activated merely by this plan.

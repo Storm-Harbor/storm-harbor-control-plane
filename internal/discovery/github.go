@@ -23,6 +23,7 @@ type GitHubTarget struct {
 	Repository  GitHubRepository
 	SourceAlias string
 	Revision    string
+	Workload    GitHubWorkload
 }
 
 // GitHubAccessLookup deliberately omits the inbound repository identity.
@@ -35,15 +36,21 @@ type GitHubAccessLookup struct {
 }
 
 // GitHubAccess records the exact approved target and a bounded decision.
-// The authority must refresh all four permissions for the same binding.
+// The authority must check the actual private App owner, all permissions,
+// active federation policy and development enrollment for the same binding.
+// A read-only request to a write-capable App is insufficient.
 type GitHubAccess struct {
-	Lookup               GitHubAccessLookup
-	Repository           GitHubRepository
-	InstallationActive   bool
-	RepositorySelected   bool
-	ContentsReadable     bool
-	RevisionAllowed      bool
-	ValidFrom, ExpiresAt time.Time
+	Lookup                 GitHubAccessLookup
+	Repository             GitHubRepository
+	CurrentPolicy          GitHubDiscoveryPolicy
+	FederationPolicyActive bool
+	PrivateReadOnlyApp     bool
+	DevelopmentEnrolled    bool
+	InstallationActive     bool
+	RepositorySelected     bool
+	ContentsReadable       bool
+	RevisionAllowed        bool
+	ValidFrom, ExpiresAt   time.Time
 }
 
 // GitHubAccessAuthority resolves the immutable, consented binding and current
@@ -78,6 +85,9 @@ func (a GitHubAuthorization) Check(ctx context.Context, principal CollectionPrin
 	if err != nil {
 		return err
 	}
+	if consent.gitHubPolicy != target.Workload.Policy || !target.Workload.active(a.collection.consent.now()) {
+		return failure(CollectionDenied, "authorization")
+	}
 	if a.access == nil {
 		return failure(GitHubAccessUnavailable, "dependency")
 	}
@@ -95,6 +105,7 @@ func (a GitHubAuthorization) Check(ctx context.Context, principal CollectionPrin
 	now := a.collection.consent.now()
 	window := collectionWindow{grant.ValidFrom, grant.ExpiresAt}
 	if grant.Lookup != lookup || grant.Repository != target.Repository ||
+		!grant.permitsWorkload(target.Workload, now) ||
 		!grant.InstallationActive || !grant.RepositorySelected || !grant.ContentsReadable || !grant.RevisionAllowed ||
 		!window.covers(now, request.Limits) || !consent.covers(now, request.Limits) {
 		return failure(CollectionDenied, "authorization")
@@ -106,7 +117,7 @@ func (a GitHubAuthorization) Check(ctx context.Context, principal CollectionPrin
 func (t GitHubTarget) selectedSource(request Request) (Source, bool) {
 	r := t.Repository
 	if !alias(r.HostRef) || r.AppID <= 0 || r.InstallationID <= 0 || r.OwnerID <= 0 || r.RepositoryID <= 0 ||
-		t.Revision == "0000000000000000000000000000000000000000" {
+		!pinnedCommit(t.Revision) || !t.Workload.matchesSource(r) {
 		return Source{}, false
 	}
 	for _, s := range request.Sources {

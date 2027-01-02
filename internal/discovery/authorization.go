@@ -57,20 +57,20 @@ func (a CollectionAuthorization) Check(ctx context.Context, actorRef string, sel
 	return err
 }
 
-func (a CollectionAuthorization) checkValidated(ctx context.Context, principal CollectionPrincipal, request Request) (collectionWindow, error) {
+func (a CollectionAuthorization) checkValidated(ctx context.Context, principal CollectionPrincipal, request Request) (collectionDecision, error) {
 	if a.membership == nil {
-		return collectionWindow{}, failure(ProjectMembershipUnavailable, "dependency")
+		return collectionDecision{}, failure(ProjectMembershipUnavailable, "dependency")
 	}
 
 	membership, err := a.membership.ResolveProjectMembership(ctx, ProjectMembershipLookup{ActorRef: principal.ActorRef, Scope: principal.Scope})
 	if ctx.Err() != nil {
-		return collectionWindow{}, failure(CollectionCheckCancelled, "cancellation")
+		return collectionDecision{}, failure(CollectionCheckCancelled, "cancellation")
 	}
 	if err != nil {
-		return collectionWindow{}, failure(ProjectMembershipUnavailable, "dependency")
+		return collectionDecision{}, failure(ProjectMembershipUnavailable, "dependency")
 	}
 	if membership.ActorRef != principal.ActorRef || membership.Scope != principal.Scope || !membership.Active || !membership.DiscoveryAllowed {
-		return collectionWindow{}, failure(CollectionDenied, "authorization")
+		return collectionDecision{}, failure(CollectionDenied, "authorization")
 	}
 	return a.consent.checkConsent(ctx, principal, request)
 }
